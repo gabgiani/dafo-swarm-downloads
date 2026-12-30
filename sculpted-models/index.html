@@ -6,139 +6,425 @@
 <title>Sculpted models · DAFO</title>
 <meta name="description" content="A sculpted model is a small language model cut out of a large one: it keeps the parts your questions use, and an exam checks that the reasoning is still there.">
 <style>
-:root{--ink:#eef0fa;--soft:#9aa3c7;--line:rgba(140,150,200,.18);--a:#8b85ff;--b:#22d3ee}
+:root{--ink:#eef0fa;--soft:#9aa3c7;--line:rgba(140,150,200,.2);--a:#8b85ff;--b:#22d3ee;--bad:#ff6b8a;--good:#5ff0b0}
 *{box-sizing:border-box}
-body{margin:0;color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;background:#07080f;
+html,body{height:100%}
+body{margin:0;overflow:hidden;color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;background:#07080f;
   background-image:radial-gradient(90% 60% at 70% 0%,rgba(79,70,229,.28) 0%,transparent 60%),radial-gradient(60% 50% at 0% 30%,rgba(34,211,238,.10) 0%,transparent 60%)}
-main{max-width:1160px;margin:0 auto;padding:0 28px 90px}
-html{scroll-behavior:smooth;overflow-x:hidden}
-.top{display:flex;align-items:center;gap:12px;padding:22px 0 0;font-weight:650;align-self:stretch}
+button{font:inherit;color:inherit;background:none;border:0}
+[hidden]{display:none!important}
+
+/* One brain behind every page. */
+body:not(.record) .sculpt-stage{position:fixed;inset:0;z-index:0;background:none;box-shadow:none;border-radius:0}
+body:not(.record) .sculpt-stage canvas{width:100%;height:100%;aspect-ratio:auto}
+body:not(.record) .sculpt-cap{bottom:128px;font-size:clamp(15px,2.2vh,19px);transition:opacity .4s}
+body:not(.record) .sculpt-stage ol{bottom:94px;transition:opacity .4s}
+body:not(.record) .sculpt-stage li{font-size:12px;padding:7px 12px}
+body.story .sculpt-cap,body.story .sculpt-stage ol{opacity:0!important}
+
+/* Pages: one at a time, each fills the window. */
+.page{position:fixed;inset:0;z-index:1;display:flex;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(40px);
+  transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1),visibility 0s .6s}
+.page.before{transform:translateY(-40px)}
+.page.on{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .7s .2s,transform .8s .2s cubic-bezier(.2,.8,.2,1),visibility 0s}
+
+/* First page: the film. */
+.hero{flex-direction:column;align-items:center;text-align:center;padding:0 28px 16px}
+.top{display:flex;align-items:center;gap:12px;padding:22px 0 0;font-weight:650;align-self:stretch;max-width:1160px;width:100%;margin:0 auto}
 .top i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#4f46e5,var(--b))}
-/* The first screen holds the whole film: title, brain, its four steps and what to do next. Nothing to scroll. */
-.hero{height:100vh;height:100svh;min-height:540px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;padding-bottom:16px}
-.hero::before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:radial-gradient(50% 46% at 50% 56%,rgba(99,102,241,.34) 0%,rgba(34,211,238,.08) 45%,transparent 70%)}
-.sculpt-stage.bare{background:none;box-shadow:none;border-radius:0}
-body:not(.record) .hero .sculpt-stage{flex:1;min-height:0;align-self:stretch;margin-top:-1vh}
-body:not(.record) .hero .sculpt-stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;aspect-ratio:auto;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 80%,transparent)}
-body:not(.record) .hero .sculpt-cap{font-size:clamp(15px,2.2vh,19px);bottom:44px}
-body:not(.record) .hero .sculpt-stage li{font-size:12px;padding:7px 12px}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--b);border:1px solid rgba(34,211,238,.35);padding:7px 14px;border-radius:999px;margin:clamp(6px,2vh,26px) 0 clamp(8px,2vh,22px);flex:none}
+h1{font-size:clamp(44px,min(11vw,15vh),150px);line-height:.94;letter-spacing:-.055em;margin:0 0 .12em;flex:none;filter:drop-shadow(0 0 60px rgba(120,112,255,.45));background:linear-gradient(100deg,#fff 20%,#b9b4ff 60%,var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.claim{font-size:clamp(18px,min(3vw,4.2vh),36px);line-height:1.2;font-weight:600;letter-spacing:-.02em;margin:0;flex:none}
+.room{flex:1;min-height:0}
 .act{position:relative;align-self:stretch;height:66px;flex:none}
 .act>*{position:absolute;inset:0;display:flex;gap:12px;align-items:center;justify-content:center;transition:opacity .7s,transform .7s cubic-bezier(.2,.9,.2,1)}
 .cta{opacity:0;pointer-events:none;transform:translateY(18px) scale(.94)}
 .hero.done .cta{opacity:1;pointer-events:auto;transform:none}
 .hero.done .during{opacity:0;pointer-events:none}
 .skip{display:none}.hero.waiting .skip{display:inline-block}
-.act a,.act button{font:650 16px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;border:0;border-radius:999px;padding:15px 26px;cursor:pointer;text-decoration:none;white-space:nowrap}
-.go,#sound{color:#07080f;background:linear-gradient(100deg,var(--a),var(--b));box-shadow:0 10px 40px rgba(99,102,241,.55)}
-.hero.done .go{animation:glow 2.4s ease-in-out infinite}
-#sound{animation:glow 1.8s ease-in-out infinite}
+.pill{font:650 16px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;border:0;border-radius:999px;padding:15px 26px;cursor:pointer;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.go{color:#07080f;background:linear-gradient(100deg,var(--a),var(--b));box-shadow:0 10px 40px rgba(99,102,241,.55)}
+.hero.done .go,#sound,.go.pulse{animation:glow 2.2s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 10px 70px rgba(34,211,238,.75),0 0 0 6px rgba(139,133,255,.16)}}
 .ghost,#sound.on{color:var(--ink);background:none;box-shadow:inset 0 0 0 1.5px var(--line);animation:none}
-.again{color:var(--soft);background:none;padding:15px 8px!important;font-weight:500!important;font-size:14.5px!important}
+.again{color:var(--soft);background:none;padding:15px 8px;font-weight:500;font-size:14.5px}
 .again:hover,.ghost:hover{color:#fff}
-#sound i{display:inline-block;width:3px;height:12px;margin-right:3px;border-radius:2px;background:var(--b);animation:bar .8s ease-in-out infinite;vertical-align:-1px}
-#sound i:nth-child(2){animation-delay:.2s}#sound i:nth-child(3){animation-delay:.4s;margin-right:9px}
+#sound i,#voice i{display:inline-block;width:3px;height:12px;margin-right:3px;border-radius:2px;background:var(--b);animation:bar .8s ease-in-out infinite}
+#sound i:nth-child(2),#voice i:nth-child(2){animation-delay:.2s}#sound i:nth-child(3),#voice i:nth-child(3){animation-delay:.4s;margin-right:6px}
 @keyframes bar{50%{transform:scaleY(.35)}}
-#sound span{display:inline-block;margin-right:6px}
-.eyebrow{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--b);border:1px solid rgba(34,211,238,.35);padding:7px 14px;border-radius:999px;margin:clamp(6px,2vh,26px) 0 clamp(8px,2vh,22px);flex:none}
-h1{font-size:clamp(44px,min(11vw,15vh),150px);line-height:.94;letter-spacing:-.055em;margin:0 0 .12em;flex:none;filter:drop-shadow(0 0 60px rgba(120,112,255,.45));background:linear-gradient(100deg,#fff 20%,#b9b4ff 60%,var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
-.claim{font-size:clamp(18px,min(3vw,4.2vh),36px);line-height:1.2;font-weight:600;letter-spacing:-.02em;margin:0;position:relative;z-index:1;flex:none}
-.big{font-size:clamp(22px,2.6vw,30px);line-height:1.35;letter-spacing:-.015em;max-width:880px;margin:0;color:#d5d9f0}
-h2{font-size:clamp(28px,3.6vw,42px);letter-spacing:-.03em;line-height:1.1;margin:0 0 12px}
-section{padding:64px 0;border-top:1px solid var(--line)}
-.lead{color:var(--soft);max-width:720px;margin:0 0 30px}
-.three,.four{display:grid;gap:16px}.three{grid-template-columns:repeat(3,1fr)}.four{grid-template-columns:repeat(4,1fr)}
-.card{border:1px solid var(--line);border-radius:20px;padding:24px;background:rgba(255,255,255,.03)}
-.card b{display:block;font-size:20px;margin-bottom:6px}.card p{margin:0;color:var(--soft);font-size:15.5px}
-.card.mine{border-color:transparent;background:linear-gradient(#0e1022,#0e1022) padding-box,linear-gradient(120deg,var(--a),var(--b)) border-box;border:1.5px solid transparent}
-.card .n{display:inline-flex;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#07080f;background:linear-gradient(120deg,var(--a),var(--b));margin-bottom:14px}
-blockquote{margin:0;font-size:clamp(26px,3.6vw,46px);line-height:1.15;letter-spacing:-.03em;font-weight:650;max-width:900px}
-blockquote span{color:var(--soft);display:block;font-size:19px;font-weight:400;letter-spacing:0;line-height:1.5;margin-top:18px;max-width:640px}
-footer{color:var(--soft);font-size:14.5px;padding-top:40px;border-top:1px solid var(--line)}
-@media (max-width:860px){.three,.four{grid-template-columns:1fr}}
-@media (max-width:620px){.act{height:112px}.act>*{flex-wrap:wrap;gap:6px 10px;align-content:center}.act a,.act button{padding:12px 18px;font-size:14.5px}}
-/* Only the stage, to record it. */
-body.record{background:#07080f}body.record main>*:not(.hero),body.record .hero>*:not(.sculpt-stage),body.record .hero::before{display:none}
-body.record main{max-width:none;padding:0}body.record .hero{display:block;padding:0;height:auto;min-height:0}body.record .sculpt-stage{width:800px;max-width:none;margin:0;border-radius:0}
+
+/* The story: text on one side, the brain on the other. */
+.tell{align-items:center;padding:28px 7vw 92px}
+.text{width:min(620px,46vw)}
+.kicker{font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--b)}
+.kicker b{color:var(--soft);margin-right:10px;font-variant-numeric:tabular-nums}
+h2{font-size:clamp(28px,min(3.7vw,6.6vh),56px);line-height:1.02;letter-spacing:-.045em;margin:10px 0 clamp(10px,2.2vh,22px);background:linear-gradient(100deg,#fff 30%,#b9b4ff 75%,var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lines p{margin:0 0 clamp(5px,1.1vh,10px);font-size:clamp(15px,min(1.4vw,2.45vh),19.5px);line-height:1.42;color:#c9cdea;transition:color .35s,opacity .35s}
+body.voiced .lines p{opacity:.36}
+body.voiced .lines p.said{opacity:.72}
+body.voiced .lines p.now{opacity:1;color:#fff}
+.widget{margin-top:clamp(10px,2.2vh,24px)}
+.note{font-size:12px;color:var(--soft);margin:6px 0 0;opacity:.8;line-height:1.35}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{font-size:13.5px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:rgba(255,255,255,.03)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{border:1px solid var(--line);border-radius:16px;padding:14px 15px;background:rgba(255,255,255,.03);transition:border-color .4s,background .4s,transform .4s,opacity .4s;opacity:.55}
+.card b{display:block;font-size:17px;margin-bottom:3px}.card p{margin:0;color:var(--soft);font-size:13.5px;line-height:1.4}
+.card.lit{opacity:1;transform:translateY(-4px);background:linear-gradient(#0e1022,#0e1022) padding-box,linear-gradient(120deg,var(--a),var(--b)) border-box;border:1.5px solid transparent;box-shadow:0 16px 50px rgba(99,102,241,.3)}
+
+.asks{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+.asks button{font-size:13.5px;line-height:1.25;font-weight:600;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:rgba(255,255,255,.04);cursor:pointer;transition:all .25s;text-align:left}
+.asks button:hover{border-color:var(--b)}
+.asks button.asked{color:#07080f;background:linear-gradient(100deg,var(--a),var(--b));border-color:transparent}
+body>#experts{display:none}   /* the experts live inside the page that shows them */
+.experts{display:grid;grid-template-columns:repeat(32,1fr);gap:4px}
+.experts i{aspect-ratio:1;border-radius:50%;background:rgba(150,160,210,.22);transition:background .5s,box-shadow .5s,transform .6s cubic-bezier(.3,1.6,.5,1),opacity .6s}
+.experts i.woke{background:#8be9ff;box-shadow:0 0 10px rgba(34,211,238,.8)}
+.experts i.ping{transform:scale(1.7)}
+.experts i.gone{opacity:.06;transform:translateY(14px) scale(.5)}
+.count{font-size:14px;margin:8px 0 0;color:var(--soft);line-height:1.3}.count b{color:#fff;font-size:20px;font-variant-numeric:tabular-nums;margin-right:4px}
+.slide{display:flex;align-items:center;gap:14px;margin:0 0 10px}
+.slide label{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);white-space:nowrap}
+input[type=range]{flex:1;max-width:300px;accent-color:var(--b);height:28px;cursor:grab}
+
+.marks{display:grid;grid-template-columns:repeat(20,1fr);gap:5px;max-width:460px;margin:0 0 12px}
+.marks i{aspect-ratio:1;border-radius:6px;background:rgba(150,160,210,.18);transition:background .25s,transform .25s}
+.marks i.right{background:var(--good)}.marks i.wrong{background:var(--bad);transform:scale(1.15)}
+.verdict{font-size:17px;font-weight:650;min-height:1.6em;margin:0 0 14px}
+.verdict.fail{color:var(--bad)}.verdict.pass{color:var(--good)}
+.choose{display:flex;gap:8px;flex-wrap:wrap}
+.choose button{font-size:14px;font-weight:650;border:1px solid var(--line);border-radius:999px;padding:9px 16px;background:rgba(255,255,255,.04);cursor:pointer}
+.choose button:hover{border-color:var(--b)}
+.ends{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.foot{font-size:13px;color:var(--soft);margin:16px 0 0}
+
+/* Moving between pages. */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:14px;padding:16px 22px 20px;transition:opacity .5s;
+  background:linear-gradient(transparent,rgba(7,8,15,.82) 55%)}
+body:not(.story) .bar{opacity:0;pointer-events:none}
+.bar button{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:999px;padding:10px 18px;font-size:14.5px;font-weight:650;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center}
+.bar button:hover{border-color:var(--b)}
+.bar button:disabled{opacity:.3;cursor:default}
+#next{color:#07080f;background:linear-gradient(100deg,var(--a),var(--b));border-color:transparent}
+#next.pulse{animation:glow 1.6s ease-in-out infinite}
+.dots{display:flex;gap:8px;align-items:center}
+.dots button{width:9px;height:9px;padding:0;border-radius:50%;border:0;background:rgba(160,170,220,.3)}
+.dots button.on{width:26px;background:linear-gradient(100deg,var(--a),var(--b))}
+#voice{position:absolute;right:22px}
+.turn{position:fixed;right:7vw;bottom:92px;z-index:2;font-size:12.5px;color:var(--soft);opacity:0;transition:opacity .6s}
+body.story .turn{opacity:.7}
+
+@media (max-width:899px){
+  .tell{align-items:flex-end;padding:0 22px 92px}
+  .text{width:100%;max-height:62vh;overflow:auto}
+  .experts{grid-template-columns:repeat(32,1fr);gap:3px}
+  .turn{display:none}
+  #voice{position:static}
+  #back span,#next span{display:none}
+}
+@media (max-width:620px){
+  .act{height:112px}.act>*{flex-wrap:wrap;gap:6px 10px;align-content:center}.pill{padding:12px 18px;font-size:14.5px}
+  body:not(.record) .sculpt-cap{bottom:174px}body:not(.record) .sculpt-stage ol{bottom:140px}
+  .three{grid-template-columns:1fr 1fr 1fr}.card{padding:9px 10px}.card p{display:none}.asks{grid-template-columns:1fr}.asks button{padding:7px 10px}
+  .bar{gap:8px;padding:12px 12px 16px}.bar button{padding:9px 13px}
+  .text{max-height:70vh}.note,.chips,.foot{display:none}h2{font-size:26px}.lines p{font-size:14.5px}
+}
+/* Only the brain, to record the film. */
+body.record{overflow:auto}body.record .page,body.record .bar,body.record .turn{display:none}
+body.record .sculpt-stage{width:800px;max-width:none;margin:0;border-radius:0}
 </style>
 </head>
 <body>
-<main>
-  <div class="hero">
-    <div class="top"><i></i>DAFO Model Studio</div>
-    <span class="eyebrow">A new concept for language models</span>
-    <h1>Sculpted models</h1>
-    <p class="claim">A small model that keeps the reasoning of a large one.</p>
-    <div class="sculpt-stage bare"><canvas data-sculpt></canvas></div>
-    <div class="act">
-      <div class="during"><button id="sound" type="button"></button><a class="ghost skip" href="#what">Skip &darr;</a></div>
-      <div class="cta">
-        <a class="go" href="#what">See how it works &darr;</a>
-        <a class="ghost" href="https://swarm.dafonet.com">Get DAFO Swarm</a>
-        <button class="again" id="again" type="button">&#8635; Replay with sound</button>
-      </div>
+<div class="sculpt-stage bare"><canvas data-sculpt></canvas></div>
+
+<section class="page hero on">
+  <div class="top"><i></i>DAFO Model Sculpt</div>
+  <span class="eyebrow">A new concept for language models</span>
+  <h1>Sculpted models</h1>
+  <p class="claim">A small model that keeps the reasoning of a large one.</p>
+  <div class="room"></div>
+  <div class="act">
+    <div class="during"><button id="sound" class="pill go" type="button"></button><a class="pill ghost skip" href="#block">Skip &darr;</a></div>
+    <div class="cta">
+      <a class="pill go" id="start" href="#block">See how it works &darr;</a>
+      <a class="pill ghost" href="https://swarm.dafonet.com/">Get DAFO Swarm</a>
+      <button class="pill again" id="again" type="button">&#8635; Replay with sound</button>
     </div>
   </div>
+</section>
 
-  <section id="what">
-    <p class="big">We start from a model big enough to know and to reason, find the parts your questions use, and build a new model from only those. An exam with your own questions checks that the reasoning is still there.</p>
-  </section>
+<section class="page tell" id="block"><div class="text">
+  <div class="kicker"></div><h2></h2><div class="lines"></div>
+  <div class="widget chips"><span>A mixture of experts</span><span>Knows a great many things</span><span>Reasons step by step</span><span>Needs a great deal of memory</span></div>
+</div></section>
 
-  <section>
-    <h2>Not a large model. Not a small one.</h2>
-    <p class="lead">A small language model is small at everything: less knowledge and less reasoning on every subject, yours included. A sculpted model is made another way.</p>
-    <div class="three">
-      <div class="card"><b>LLM</b><p>The whole block. It knows about a great many things, and it takes a great deal of memory.</p></div>
-      <div class="card"><b>SLM</b><p>Small from the start: it was trained that size, with less of everything.</p></div>
-      <div class="card mine"><b>Sculpted model</b><p>Cut out of a large one, so it starts with its knowledge and its reasoning. It carries what your work uses and leaves the rest out.</p></div>
-    </div>
-  </section>
+<section class="page tell" id="small"><div class="text">
+  <div class="kicker"></div><h2></h2><div class="lines"></div>
+  <div class="widget three">
+    <div class="card" data-card="llm"><b>LLM</b><p>The whole block. Knows a great deal, and needs a great deal of memory.</p></div>
+    <div class="card" data-card="slm"><b>SLM</b><p>Small from the start: trained that size, with less of everything.</p></div>
+    <div class="card" data-card="sculpted"><b>Sculpted</b><p>Cut out of a large one: it carries what your work uses.</p></div>
+  </div>
+</div></section>
 
-  <section>
-    <blockquote>The piece can only be as good as the block.<span>A sculptor takes away the stone the figure does not need, and adds nothing. Sculpting a model is the same: it keeps what is already there and never adds knowledge or reasoning. That is why it starts big.</span></blockquote>
-  </section>
+<section class="page tell" id="questions"><div class="text">
+  <div class="kicker"></div><h2></h2><div class="lines"></div>
+  <div class="widget">
+    <div class="asks"></div>
+    <div class="slot"></div>
+  </div>
+</div></section>
 
-  <section>
-    <h2>How a model is sculpted</h2>
-    <p class="lead">A mixture-of-experts model wakes only a few of its experts for each word, and different work wakes different ones.</p>
-    <div class="four">
-      <div class="card"><span class="n">1</span><b>Start big</b><p>A large open model, whole, on your own machine.</p></div>
-      <div class="card"><span class="n">2</span><b>Ask your questions</b><p>The complete model answers them while the experts it wakes are recorded.</p></div>
-      <div class="card"><span class="n">3</span><b>Sculpt</b><p>The experts your questions never use are taken away. Nothing is retrained.</p></div>
-      <div class="card"><span class="n">4</span><b>Examine</b><p>The new model answers again and is graded. More than 3 wrong answers and it is thrown away.</p></div>
-    </div>
-  </section>
+<section class="page tell" id="sculpt"><div class="text">
+  <div class="kicker"></div><h2></h2><div class="lines"></div>
+  <div class="widget">
+    <div class="slide"><label for="chisel">Sculpt</label><input id="chisel" type="range" min="0" max="100" value="0" aria-label="How much of what your questions never use is taken away"></div>
+    <div class="slot"></div>
+  </div>
+</div></section>
 
-  <section>
-    <h2>Measured, not assumed</h2>
-    <div class="three">
-      <div class="card"><b>Not every cut passes</b><p>Take away too much and the answers get worse. The exam says so, and you sculpt again keeping more.</p></div>
-      <div class="card"><b>The block stays whole</b><p>Sculpting makes a copy. The same large model gives one piece for finance and another for customer service.</p></div>
-      <div class="card"><b>Best at your kind of work</b><p>Outside the questions you gave, expect it to be weaker than the complete model.</p></div>
-    </div>
-  </section>
+<section class="page tell" id="exam"><div class="text">
+  <div class="kicker"></div><h2></h2><div class="lines"></div>
+  <div class="widget">
+    <div class="marks" aria-hidden="true"></div>
+    <p class="verdict" role="status">20 of your questions, asked again.</p>
+    <div class="choose"><button type="button" data-kept="few">Keep too few experts</button><button type="button" data-kept="enough">Keep enough experts</button></div>
+    <p class="note">An illustration of the rule. In the app the exam uses your own questions and its result is shown answer by answer.</p>
+  </div>
+</div></section>
 
-  <footer>DAFO Model Studio for macOS (Apple silicon) is in development.</footer>
-</main>
+<section class="page tell" id="piece"><div class="text">
+  <div class="kicker"></div><h2></h2><div class="lines"></div>
+  <div class="widget ends">
+    <a class="pill go" href="https://swarm.dafonet.com/">Get DAFO Swarm</a>
+    <a class="pill ghost" id="app" href="https://github.com/gabgiani/dafo-swarm-downloads/releases/download/model-sculpt-v0.1.0/DAFO-Model-Sculpt-0.1.0.dmg">Download DAFO Model Sculpt for Mac</a>
+    <button class="pill again" id="rewatch" type="button">&#8635; Watch the film again</button>
+  </div>
+  <p class="foot">Research preview 0.1.0 for macOS 14 or later on Apple silicon. Research software: you are responsible for its use.</p>
+</div></section>
+
+<div class="turn">Drag to turn the model</div>
+<nav class="bar" aria-label="Pages of the story">
+  <button id="back" type="button">&lsaquo;<span>&nbsp;Back</span></button>
+  <div class="dots"></div>
+  <button id="next" type="button"><span>Next&nbsp;</span>&rsaquo;</button>
+  <button id="voice" type="button" aria-pressed="true"></button>
+</nav>
+
+<div id="experts" class="experts-box">
+  <div class="experts" aria-hidden="true"></div>
+  <p class="count"><b>0</b><span></span></p>
+  <p class="note">An illustration with 128 experts. The app records every expert the complete model really wakes.</p>
+</div>
+
 <script>
-const LOOP = 16.4, BACK = 14.8;   // BACK: the four steps have passed.
+const LOOP = 16.4, WAKE = 2.4, CHIP = 5.4, WHOLE = 10.8, BACK = 14.8, TAU = 2 * Math.PI;   // moments of the film, as in brain.js
+const STORY = {
+  "voices": {"heart": "af_heart", "george": "bm_george"},
+  "speed": 0.94,
+  "pages": [
+    {"id": "block", "kicker": "The block", "title": "It starts with a block.", "lines": [
+      {"show": "Every sculpture begins with a block."},
+      {"show": "Ours is a large language model: a mixture of experts, big enough to truly know things, and to reason about them."},
+      {"show": "It is brilliant.", "pause": 0.5},
+      {"show": "And it is heavy. Far too heavy for the computer on your desk."}
+    ]},
+    {"id": "small", "kicker": "Not a small model", "title": "Small from birth is small at everything.", "lines": [
+      {"show": "The usual answer is a small model."},
+      {"show": "Small from birth. Trained that size."},
+      {"show": "It fits. But it is small at everything: less knowledge, less reasoning, on every subject. Yours included.", "pause": 0.6},
+      {"show": "A sculpted model is made another way."}
+    ]},
+    {"id": "questions", "kicker": "Your questions", "title": "Your questions wake the experts.", "lines": [
+      {"show": "We don't guess what you need. We ask."},
+      {"show": "Your own questions go to the complete model, and we watch."},
+      {"show": "For every word, it wakes only a few of its experts. And different work wakes different experts."},
+      {"show": "Try it. Pick a question, and see who answers."}
+    ]},
+    {"id": "sculpt", "kicker": "Sculpt", "title": "Then, the chisel.", "lines": [
+      {"show": "Now, the chisel."},
+      {"show": "The experts your questions never use are taken away."},
+      {"show": "Nothing is retrained. Nothing is added."},
+      {"show": "What remains is the original material: the part of the model your work really uses."},
+      {"show": "Drag the slider, and sculpt."}
+    ]},
+    {"id": "exam", "kicker": "The exam", "title": "Measured, not assumed.", "lines": [
+      {"show": "But you can take away too much."},
+      {"show": "So every sculpted model sits an exam: your questions, again, graded by an agent of your own DAFO Swarm.", "say": "So every sculpted model sits an exam: your questions, again, graded by an agent of your own Dafo Swarm."},
+      {"show": "More than three wrong answers, and the piece is thrown away.", "pause": 0.7},
+      {"show": "We go back to the block, keep more, and sculpt again."}
+    ]},
+    {"id": "piece", "kicker": "The piece", "title": "The piece can only be as good as the block.", "lines": [
+      {"show": "The piece can only be as good as the block."},
+      {"show": "Sculpting adds nothing. It keeps what was already there. That is why we start big.", "pause": 0.7},
+      {"show": "A sculpted model: a small model, that keeps the reasoning of a large one."},
+      {"show": "Proven by your own questions."}
+    ]}
+  ]
+}
+, CUES = {
+ "heart": [
+  {
+   "file": "narration/heart-1.m4a",
+   "starts": [
+    0.35,
+    2.74,
+    10.31,
+    11.86
+   ],
+   "seconds": 15.83
+  },
+  {
+   "file": "narration/heart-2.m4a",
+   "starts": [
+    0.35,
+    2.98,
+    5.66,
+    12.87
+   ],
+   "seconds": 15.82
+  },
+  {
+   "file": "narration/heart-3.m4a",
+   "starts": [
+    0.35,
+    2.88,
+    6.54,
+    12.5
+   ],
+   "seconds": 15.73
+  },
+  {
+   "file": "narration/heart-4.m4a",
+   "starts": [
+    0.35,
+    1.77,
+    5.17,
+    8.21,
+    13.7
+   ],
+   "seconds": 15.83
+  },
+  {
+   "file": "narration/heart-5.m4a",
+   "starts": [
+    0.35,
+    2.4,
+    9.99,
+    13.93
+   ],
+   "seconds": 17.41
+  },
+  {
+   "file": "narration/heart-6.m4a",
+   "starts": [
+    0.35,
+    3.02,
+    8.47,
+    13.39
+   ],
+   "seconds": 15.65
+  }
+ ],
+ "george": [
+  {
+   "file": "narration/george-1.m4a",
+   "starts": [
+    0.35,
+    3.35,
+    11.6,
+    13.43
+   ],
+   "seconds": 17.94
+  },
+  {
+   "file": "narration/george-2.m4a",
+   "starts": [
+    0.35,
+    3.57,
+    6.63,
+    14.41
+   ],
+   "seconds": 17.8
+  },
+  {
+   "file": "narration/george-3.m4a",
+   "starts": [
+    0.35,
+    3.21,
+    7.6,
+    14.19
+   ],
+   "seconds": 17.98
+  },
+  {
+   "file": "narration/george-4.m4a",
+   "starts": [
+    0.35,
+    2.14,
+    6.35,
+    9.79,
+    16.18
+   ],
+   "seconds": 18.99
+  },
+  {
+   "file": "narration/george-5.m4a",
+   "starts": [
+    0.35,
+    2.77,
+    11.03,
+    15.57
+   ],
+   "seconds": 19.61
+  },
+  {
+   "file": "narration/george-6.m4a",
+   "starts": [
+    0.35,
+    3.53,
+    9.62,
+    15.06
+   ],
+   "seconds": 18.11
+  }
+ ]
+};
 if (location.hash === "#record") {
   document.body.classList.add("record");
   document.querySelector(".sculpt-stage").classList.remove("bare");
 } else {
-  // The film plays once, with its sound, from the start. When its four steps have passed, the sound fades out for good
-  // and the invitation appears; the brain goes on turning in silence. A browser that holds the sound until the visitor
-  // does something makes the film wait on the large brain: the first click or key starts it, so it never plays mute.
-  const hero = document.querySelector(".hero"), button = document.getElementById("sound");
+  const body = document.body, hero = document.querySelector(".hero"), pages = [...document.querySelectorAll(".page")];
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const now = () => performance.now() / 1000, clamp = (x, low, high) => Math.min(high, Math.max(low, x));
+  const ease = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
+  let current = 0;
+
+  // ---- The text of every page, the same that is read aloud.
+  STORY.pages.forEach((page, n) => {
+    const section = document.getElementById(page.id);
+    section.querySelector(".kicker").innerHTML = `<b>${String(n + 1).padStart(2, "0")}</b>${page.kicker}`;
+    section.querySelector("h2").textContent = page.title;
+    section.querySelector(".lines").innerHTML = page.lines.map(line => `<p>${line.show}</p>`).join("");
+  });
+
+  // ---- The film on the first page: once, with its sound, from the start. A browser that holds the sound until the
+  // visitor does something makes the film wait on the large brain; the first click or key starts it.
+  const button = document.getElementById("sound");
   const sound = new Audio("sculpted-model.m4a");
   sound.preload = "auto";
-  const now = () => performance.now() / 1000, TAU = 2 * Math.PI;
   let offset = now(), playing = false, waiting = false, done = false;   // without sound the clock is the page's: now() - offset
   const label = () => {
     button.classList.toggle("on", playing);
-    button.innerHTML = playing ? "<i></i><i></i><i></i>Sound on" : "<span>&#9658;</span> " + (waiting ? "Click anywhere to play" : "Play with sound");
+    button.innerHTML = playing ? "<i></i><i></i><i></i>Sound on" : "&#9658;&nbsp; " + (waiting ? "Click anywhere to play" : "Play with sound");
     button.setAttribute("aria-label", playing ? "Turn the sound off" : "Play the film with sound");
     hero.classList.toggle("waiting", waiting);
+  };
+  const restart = () => {            // the film's clock goes back to zero; the brain keeps its angle
+    window.SCULPT_TURN = (window.SCULPT_TURN || 0) + (window.SCULPT_TIME || 0) * TAU / LOOP;
+    window.SCULPT_TIME = 0;
+    offset = now();
   };
   const silence = () => {            // the film goes on from the same moment, silent
     if (!playing) return;
@@ -152,37 +438,299 @@ if (location.hash === "#record") {
       sound.currentTime = 0;
       sound.volume = 1;
       await sound.play();
-      window.SCULPT_TURN = (window.SCULPT_TURN || 0) + (window.SCULPT_TIME || 0) * TAU / LOOP;   // the brain keeps its angle
-      window.SCULPT_TIME = 0;
-      window.SCULPT_HOLD = undefined;
+      restart();
+      hold.free();
       playing = true; waiting = false; done = false;
       hero.classList.remove("done");
     } catch {                        // the browser wants a click first
-      if (!done && !playing) { waiting = true; window.SCULPT_HOLD = 0; }
+      if (!done && !playing) { waiting = true; hold.set(0); }
     }
     label();
-  };
-  const clock = () => {
-    const time = playing ? sound.currentTime : now() - offset;
-    window.SCULPT_TIME = time;
-    if (playing && time > BACK) sound.volume = Math.max(0, (LOOP - time) / (LOOP - BACK));
-    if (!done && !waiting && time >= BACK) { done = true; hero.classList.add("done"); }
-    requestAnimationFrame(clock);
   };
   sound.onended = silence;
   button.onclick = () => playing ? silence() : begin();
   document.getElementById("again").onclick = begin;
-  const first = event => { if (waiting && !event.target.closest?.("a,button")) begin(); };
-  addEventListener("pointerdown", first);
-  addEventListener("keydown", first);
+
+  // ---- Which moment of the film the brain shows. On the first page the film runs; on the others each page holds
+  // its own moment, and moves to it through the film.
+  const hold = {
+    value: undefined, from: 0, to: 0, started: 0, lasts: 0, then: null,
+    set(value) { this.value = value; this.lasts = 0; this.then = null; },
+    free() { this.set(undefined); },
+    at() { return this.value ?? (window.SCULPT_TIME || 0) % LOOP; },
+    go(to, then) {                   // forward through the end of the film when that is the shorter way back to the block
+      const from = this.at();
+      if (from > WHOLE && to < CHIP) return this.run(from, LOOP - .01, () => { this.value = 0; to > .05 ? this.run(0, to, then) : then?.(); });
+      this.run(from, to, then);
+    },
+    run(from, to, then) {
+      Object.assign(this, {value: from, from, to, started: now(), lasts: clamp(Math.abs(to - from) * .34, .5, 2.6), then});
+    },
+    step() {
+      if (!this.lasts) return;
+      const part = clamp((now() - this.started) / this.lasts, 0, 1);
+      this.value = this.from + (this.to - this.from) * ease(part);
+      if (part === 1) { this.lasts = 0; const then = this.then; this.then = null; then?.(); }
+    },
+  };
+
+  // ---- Where the brain sits: in the free middle of the first page, at the side of the text on the others.
+  const view = {x: 0, y: 0, scale: .5};
+  const aim = () => {
+    const wide = innerWidth, high = innerHeight, base = Math.min(wide, high * 1.05) * .4;
+    let x, y, size;
+    if (current === 0) {
+      const top = hero.querySelector(".claim").getBoundingClientRect().bottom, bottom = hero.querySelector(".act").getBoundingClientRect().top - 76;
+      x = wide / 2; y = (top + bottom) / 2; size = clamp((bottom - top) / 1.7, 50, wide * .3);
+    } else if (wide >= 900) { x = wide * .73; y = high * .47; size = Math.min(wide * .2, high * .33); }
+    else { x = wide / 2; y = high * (wide < 620 ? .12 : .2); size = Math.min(wide * .3, high * (wide < 620 ? .09 : .14)); }
+    return {x: x / wide - .5, y: y / high - .45, scale: size / base};
+  };
+  Object.assign(view, aim());
+
+  // ---- The voice: each page is read aloud once; the sentence being said lights up.
+  const voiceName = CUES[new URLSearchParams(location.search).get("voice")] ? new URLSearchParams(location.search).get("voice") : Object.keys(CUES)[0];
+  const speech = new Audio(), voiceButton = document.getElementById("voice"), next = document.getElementById("next");
+  let voiced = !still, held = false, tour = false, said = -1, timer = 0, explored = false;
+  const lines = () => [...pages[current].querySelectorAll(".lines p")];
+  const mark = index => lines().forEach((line, n) => { line.classList.toggle("now", n === index); line.classList.toggle("said", n < index); });
+  const voiceLabel = () => {
+    const speaking = voiced && !held && !speech.paused;
+    voiceButton.innerHTML = speaking ? "<i></i><i></i><i></i>Voice on" : "&#9658;&nbsp; Voice";
+    voiceButton.setAttribute("aria-pressed", voiced);
+    body.classList.toggle("voiced", voiced && !held && current > 0);
+  };
+  const say = async () => {
+    clearTimeout(timer);
+    speech.pause();
+    said = -1;
+    next.classList.remove("pulse");
+    if (current > 0) mark(voiced ? -1 : 99);
+    if (!voiced || current === 0) return voiceLabel();
+    try {
+      speech.src = CUES[voiceName][current - 1].file;
+      await speech.play();
+      held = false;
+    } catch { held = true; }          // the browser wants a click first: the next click or key starts the voice
+    voiceLabel();
+  };
+  speech.onended = () => {
+    mark(99);
+    voiceLabel();
+    if (current === pages.length - 1) return;
+    if (tour && !explored) timer = setTimeout(() => go(current + 1), 1500);
+    else next.classList.add("pulse");
+  };
+  voiceButton.onclick = () => { voiced = !voiced || held; held = false; say(); };
+
+  // ---- What each page shows and does.
+  // The experts: an illustration, the same at every visit.
+  let seed = 20261230;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const EXPERTS = 128, box = document.getElementById("experts"), grid = box.querySelector(".experts"), counter = box.querySelector(".count");
+  grid.innerHTML = "<i></i>".repeat(EXPERTS);
+  const cells = [...grid.children], pick = (count, from) => { const pool = [...from], out = []; while (out.length < count) out.push(pool.splice(Math.floor(random() * pool.length), 1)[0]); return out; };
+  const everyone = cells.map((_, n) => n), core = pick(14, everyone), others = everyone.filter(n => !core.includes(n));
+  const QUESTIONS = ["What did this customer order last month?", "Which invoices are still unpaid?", "Draft a reply about a late delivery", "Which products sell together?"]
+    .map(text => ({text, wakes: [...core, ...pick(13, others)]}));
+  const order = pick(EXPERTS, everyone);   // the order in which unused experts are taken away
+  const asked = new Set();
+  let sculpted = 0;
+  const used = () => new Set([...asked].flatMap(q => QUESTIONS[q].wakes));
+  const drawExperts = () => {
+    const keep = used(), unused = order.filter(n => !keep.has(n)), gone = new Set(unused.slice(0, Math.round(unused.length * sculpted)));
+    cells.forEach((cell, n) => { cell.classList.toggle("woke", keep.has(n)); cell.classList.toggle("gone", gone.has(n)); });
+    counter.firstChild.textContent = sculpted ? EXPERTS - gone.size : keep.size;
+    counter.lastChild.textContent = sculpted ? ` experts left of ${EXPERTS}` : ` of ${EXPERTS} experts woken by your questions`;
+  };
+  const asks = document.querySelector(".asks");
+  asks.innerHTML = QUESTIONS.map((q, n) => `<button type="button" data-q="${n}">${q.text}</button>`).join("");
+  const ask = (q, byVisitor) => {
+    if (byVisitor) explored = true;
+    if (asked.has(q)) return;
+    asked.add(q);
+    asks.children[q].classList.add("asked");
+    for (const n of QUESTIONS[q].wakes) {
+      cells[n].style.transitionDelay = `${Math.round(random() * 450)}ms`;
+      cells[n].classList.add("ping");
+      setTimeout(() => cells[n].classList.remove("ping"), 700);
+    }
+    drawExperts();
+    if (current === 3) hold.go([0, 3.1, 3.8, 4.5, 5.25][asked.size]);   // the wave of questions passes through the brain
+  };
+  asks.onclick = event => event.target.dataset.q && ask(+event.target.dataset.q, true);
+  const askAll = pace => QUESTIONS.forEach((_, q) => pace ? setTimeout(() => current === 3 && ask(q), q * pace) : ask(q));
+
+  const chisel = document.getElementById("chisel");
+  const sculpt = (amount, byVisitor) => {
+    if (byVisitor) explored = true;
+    sculpted = amount;
+    chisel.value = Math.round(amount * 100);
+    drawExperts();
+    if (current === 4) amount >= 1 ? hold.go(12.4) : hold.set(CHIP + amount * (WHOLE - CHIP));
+  };
+  chisel.oninput = () => sculpt(chisel.value / 100, true);
+  let carving = 0;
+  const carve = () => {              // the slider moves by itself, unless the visitor took it
+    cancelAnimationFrame(carving);
+    const started = now(), from = sculpted;
+    const step = () => {
+      if (current !== 4 || explored) return;
+      const part = clamp((now() - started) / 3.2, 0, 1);
+      sculpt(from + (1 - from) * ease(part));
+      if (part < 1) carving = requestAnimationFrame(step);
+    };
+    step();
+  };
+
+  const marks = document.querySelector(".marks"), verdict = document.querySelector(".verdict");
+  marks.innerHTML = "<i></i>".repeat(20);
+  const WRONG = {few: [2, 7, 11, 15, 18], enough: [7, 15]};
+  let examining = 0;
+  const examine = (kept, byVisitor) => {
+    if (byVisitor) explored = true;
+    const run = ++examining, wrong = WRONG[kept];
+    [...marks.children].forEach(cell => cell.className = "");
+    verdict.className = "verdict";
+    verdict.textContent = kept === "few" ? "Too much was taken away. The exam:" : "More experts kept. The exam:";
+    if (kept === "enough") hold.go(12.4);   // sculpted again from the block
+    [...marks.children].forEach((cell, n) => setTimeout(() => {
+      if (run !== examining) return;
+      cell.className = wrong.includes(n) ? "wrong" : "right";
+      if (n < 19) return;
+      verdict.className = "verdict " + (wrong.length > 3 ? "fail" : "pass");
+      verdict.textContent = wrong.length > 3 ? `${wrong.length} wrong answers: thrown away. Back to the block.` : `${wrong.length} wrong answers: it passes. This is your sculpted model.`;
+      if (wrong.length > 3 && current === 5) hold.go(0);
+    }, 90 * n + 200));
+  };
+  document.querySelector(".choose").onclick = event => event.target.dataset.kept && examine(event.target.dataset.kept, true);
+
+  const cards = [...document.querySelectorAll(".card")], light = name => cards.forEach(card => card.classList.toggle("lit", card.dataset.card === name));
+  // What happens when a page opens, and at each sentence of its narration.
+  const OPEN = [null,
+    () => hold.go(0),
+    () => { hold.go(0); light("llm"); },
+    () => { pages[3].querySelector(".slot").append(box); sculpt(0); hold.go([WAKE, 3.1, 3.8, 4.5, 5.25][asked.size]); },
+    () => { pages[4].querySelector(".slot").append(box); if (!asked.size) askAll(0); sculpt(sculpted); hold.go(sculpted >= 1 ? 12.4 : CHIP + sculpted * (WHOLE - CHIP)); },
+    () => { if (!asked.size) askAll(0); sculpt(1); hold.go(12.4); examining++; [...marks.children].forEach(cell => cell.className = ""); verdict.className = "verdict"; verdict.textContent = "20 of your questions, asked again."; },
+    () => { hold.go(12.4); },
+  ];
+  const CUE = [null, null,
+    line => light(line < 3 ? "slm" : "sculpted"),
+    line => line === 3 && !explored && askAll(900),
+    line => line === 1 && !explored && carve(),
+    line => !explored && (line === 2 ? examine("few") : line === 3 && examine("enough")),
+    null,
+  ];
+
+  // ---- Moving between pages: buttons, dots, keys, the wheel and a swipe.
+  const dots = document.querySelector(".dots"), back = document.getElementById("back");
+  dots.innerHTML = pages.map((_, n) => `<button type="button" aria-label="Page ${n + 1}"></button>`).join("");
+  const go = to => {
+    to = clamp(to, 0, pages.length - 1);
+    if (to === current) return;
+    const from = current;
+    current = to;
+    explored = false;
+    pages.forEach((page, n) => { page.classList.toggle("on", n === to); page.classList.toggle("before", n < to); });
+    [...dots.children].forEach((dot, n) => dot.classList.toggle("on", n === to));
+    body.classList.toggle("story", to > 0);
+    back.disabled = false; next.disabled = to === pages.length - 1;
+    history.replaceState(null, "", to ? "#" + pages[to].id : location.pathname + location.search);
+    if (from === 0) {                 // leaving the film: its sound stops, the brain stays where it was
+      hold.set(hold.at());
+      silence();
+      waiting = false;
+      label();
+    }
+    if (to === 0) {                   // back to the film: it goes on in silence, with the invitation
+      done = true;
+      hero.classList.add("done");
+      hold.go(0, () => { restart(); hold.free(); });
+    } else OPEN[to]();
+    say();
+  };
+  back.onclick = () => go(current - 1);
+  next.onclick = () => go(current + 1);
+  dots.onclick = event => { const n = [...dots.children].indexOf(event.target); if (n >= 0) go(n); };
+  document.getElementById("start").onclick = event => { event.preventDefault(); tour = true; go(1); };
+  hero.querySelector(".skip").onclick = event => { event.preventDefault(); tour = true; go(1); };
+  document.getElementById("rewatch").onclick = () => { go(0); begin(); };
+  addEventListener("keydown", event => {
+    if (event.target.matches?.("input") || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (["ArrowDown", "ArrowRight", "PageDown"].includes(event.key) || (event.key === " " && !event.target.matches?.("button,a"))) { event.preventDefault(); go(current + 1); }
+    else if (["ArrowUp", "ArrowLeft", "PageUp"].includes(event.key)) { event.preventDefault(); go(current - 1); }
+    else if (event.key === "Home") go(0);
+  });
+  let wheeled = 0;
+  addEventListener("wheel", event => {
+    if (Math.abs(event.deltaY) < 30 || now() - wheeled < 1.1) return;
+    const text = event.target.closest?.(".text");
+    if (text && text.scrollHeight > text.clientHeight + 4 && (event.deltaY > 0 ? text.scrollTop + text.clientHeight < text.scrollHeight - 2 : text.scrollTop > 0)) return;
+    wheeled = now();
+    go(current + Math.sign(event.deltaY));
+  }, {passive: true});
+  let touch = null;
+  addEventListener("touchstart", event => { touch = event.target.closest?.("input,.asks,.choose") ? null : event.touches[0].clientY; }, {passive: true});
+  addEventListener("touchend", event => {
+    if (touch === null) return;
+    const moved = touch - event.changedTouches[0].clientY;
+    touch = null;
+    if (Math.abs(moved) > 60) go(current + Math.sign(moved));
+  }, {passive: true});
+
+  // Drag anywhere that is not a control to turn the brain.
+  let grab = null;
+  addEventListener("pointerdown", event => {
+    const control = event.target.closest?.("a,button,input,.experts");
+    if (!control) grab = event.clientX;
+    if (current === 0 && waiting && !control) begin();                       // the film, held by the browser
+    else if (current > 0 && voiced && held && !event.target.closest?.("#voice")) { held = false; say(); }   // the voice, held by the browser
+  });
+  addEventListener("pointermove", event => {
+    if (grab === null) return;
+    window.SCULPT_TURN = (window.SCULPT_TURN || 0) + (event.clientX - grab) * .008;
+    grab = event.clientX;
+  });
+  addEventListener("pointerup", () => grab = null);
+  addEventListener("pointercancel", () => grab = null);
+
+  // ---- One clock for everything.
+  let last = now();
+  const tick = () => {
+    const time = playing ? sound.currentTime : now() - offset, passed = Math.min(.1, now() - last);
+    last = now();
+    window.SCULPT_TIME = time;
+    if (playing && time > BACK) sound.volume = Math.max(0, (LOOP - time) / (LOOP - BACK));
+    if (current === 0 && !done && !waiting && time >= BACK) { done = true; hero.classList.add("done"); }
+    hold.step();
+    window.SCULPT_HOLD = hold.value;
+    const target = aim(), pull = 1 - Math.exp(-passed * 4.5);
+    for (const key of ["x", "y", "scale"]) view[key] += (target[key] - view[key]) * pull;
+    window.SCULPT_VIEW = view;
+    if (current > 0 && voiced && !speech.paused) {
+      const starts = CUES[voiceName][current - 1].starts;
+      let line = -1;
+      while (line + 1 < starts.length && starts[line + 1] <= speech.currentTime) line++;
+      if (line !== said) { said = line; mark(line); CUE[current]?.(line); }
+    }
+    requestAnimationFrame(tick);
+  };
+
+  drawExperts();
   label();
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { done = true; hero.classList.add("done"); }
+  voiceLabel();
+  [...dots.children][0].classList.add("on");
+  back.disabled = true;
+  if (still) { done = true; hero.classList.add("done"); }
   else begin();
-  clock();
+  const opened = pages.findIndex(page => page.id && "#" + page.id === location.hash);
+  if (opened > 0) go(opened);
+  tick();
 }
 // The picture of a sculpted model, drawn live in three dimensions: a large brain of points; the parts your questions wake; the rest
 // falling away; and a new, smaller brain made of what stayed. No library: a canvas and a perspective projection.
-// Use: <div class="sculpt-stage"><canvas data-sculpt></canvas></div>. `window.SCULPT_TIME` (seconds) fixes the clock, to record it or to follow a sound; `SCULPT_HOLD` and `SCULPT_TURN` are for a page that waits before the film.
+// Use: <div class="sculpt-stage"><canvas data-sculpt></canvas></div>. `window.SCULPT_TIME` (seconds) fixes the clock, to record it or to follow a sound; `SCULPT_HOLD`, `SCULPT_TURN` and `SCULPT_VIEW` are for a page that tells the story step by step.
 (() => {
   const TAU = Math.PI * 2;
   const LOOP = 16.4;
@@ -331,7 +879,9 @@ if (location.hash === "#record") {
       const joined = ease(smooth((t - JOIN) / (WHOLE - JOIN)));  // the new brain is complete
       const turn = still ? .9 : .6 + clock * TAU / LOOP + (window.SCULPT_TURN || 0), tilt = .24, zoom = 1 + .2 * joined * (1 - back);
       const cosTurn = Math.cos(turn), sinTurn = Math.sin(turn), cosTilt = Math.cos(tilt), sinTilt = Math.sin(tilt);
-      const size = Math.min(width, height * 1.05) * .4 * zoom, centreX = width / 2, centreY = height * .45;
+      // SCULPT_VIEW {x, y, scale}: where the brain sits in a canvas that fills a page (fractions of its width and height).
+      const view = window.SCULPT_VIEW || {x: 0, y: 0, scale: 1};
+      const size = Math.min(width, height * 1.05) * .4 * zoom * view.scale, centreX = width * (.5 + view.x), centreY = height * (.45 + view.y);
       paint.globalCompositeOperation = "source-over";
       paint.clearRect(0, 0, width, height);
       paint.globalCompositeOperation = "lighter";

@@ -8,7 +8,7 @@
 - Agents that work together (subagents, shared workspace, design advice): [docs/AGENTS.md](docs/AGENTS.md)
 - Single-file guide for AI coding assistants (what it enables, rules, recipes, SAP Connect integration): [llms-full.txt](llms-full.txt), indexed in [llms.txt](llms.txt)
 - Runnable examples: [examples/](examples/)
-- **Sculpted models**, a small model that keeps the reasoning of a large one (DAFO Model Studio, in development): [the page](https://gabgiani.github.io/dafo-swarm-downloads/sculpted-models/) · [what it is](sculpted-models/README.md)
+- **Sculpted models**, a small model that keeps the reasoning of a large one: [the page, narrated](https://gabgiani.github.io/dafo-swarm-downloads/sculpted-models/) · [what it is](sculpted-models/README.md) · [DAFO Model Sculpt for Mac, research preview](https://github.com/gabgiani/dafo-swarm-downloads/releases/tag/model-sculpt-v0.1.0)
 
 This repository contains the public **installers** and their **checksums**, plus the **API documentation** and **client examples**. The runtime source code is private.
 

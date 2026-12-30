@@ -4,7 +4,7 @@
 
 <p align="center"><b>A new concept for language models:<br>a small model that keeps the reasoning of a large one.</b></p>
 
-<p align="center"><a href="https://gabgiani.github.io/dafo-swarm-downloads/sculpted-models/">Open the page (with sound)</a> · <a href="https://gabgiani.github.io/dafo-swarm-downloads/sculpted-models/sculpted-model.mp4">Watch the film</a> · <img src="icon.png" width="18" alt=""> DAFO Model Studio for macOS</p>
+<p align="center"><a href="https://gabgiani.github.io/dafo-swarm-downloads/sculpted-models/">Open the page (with sound)</a> · <a href="https://gabgiani.github.io/dafo-swarm-downloads/sculpted-models/sculpted-model.mp4">Watch the film</a> · <img src="icon.png" width="18" alt=""> DAFO Model Sculpt for macOS</p>
 
 ---
 
@@ -56,6 +56,12 @@ flowchart TD
 - A disk with room for the base model (tens of GB).
 - A DAFO Swarm, for the judge.
 
-## Status
+## Download
 
-In development. There is no published installer yet.
+**[DAFO Model Sculpt 0.1.0 for Mac](https://github.com/gabgiani/dafo-swarm-downloads/releases/tag/model-sculpt-v0.1.0)** (research preview, 14 MB, signed and notarized).
+
+Research software: on first launch you accept that it is provided as is and that you are responsible for its use.
+
+---
+
+The page is narrated by the DAFO Swarm node's own voice (Kokoro-82M, Apache-2.0); its music is synthesized for it.
