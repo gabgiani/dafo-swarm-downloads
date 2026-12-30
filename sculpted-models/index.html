@@ -11,12 +11,12 @@
 body{margin:0;color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;background:#07080f;
   background-image:radial-gradient(90% 60% at 70% 0%,rgba(79,70,229,.28) 0%,transparent 60%),radial-gradient(60% 50% at 0% 30%,rgba(34,211,238,.10) 0%,transparent 60%)}
 main{max-width:1160px;margin:0 auto;padding:0 28px 90px}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-x:hidden}
 .top{display:flex;align-items:center;gap:12px;padding:22px 0 0;font-weight:650;align-self:stretch}
 .top i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#4f46e5,var(--b))}
 /* The first screen holds the whole film: title, brain, its four steps and what to do next. Nothing to scroll. */
 .hero{height:100vh;height:100svh;min-height:540px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;padding-bottom:16px}
-.hero::before{content:"";position:absolute;inset:0 -40vw;z-index:-1;background:radial-gradient(50% 46% at 50% 56%,rgba(99,102,241,.34) 0%,rgba(34,211,238,.08) 45%,transparent 70%)}
+.hero::before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:radial-gradient(50% 46% at 50% 56%,rgba(99,102,241,.34) 0%,rgba(34,211,238,.08) 45%,transparent 70%)}
 .sculpt-stage.bare{background:none;box-shadow:none;border-radius:0}
 body:not(.record) .hero .sculpt-stage{flex:1;min-height:0;align-self:stretch;margin-top:-1vh}
 body:not(.record) .hero .sculpt-stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;aspect-ratio:auto;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 80%,transparent)}
@@ -27,6 +27,7 @@ body:not(.record) .hero .sculpt-stage li{font-size:12px;padding:7px 12px}
 .cta{opacity:0;pointer-events:none;transform:translateY(18px) scale(.94)}
 .hero.done .cta{opacity:1;pointer-events:auto;transform:none}
 .hero.done .during{opacity:0;pointer-events:none}
+.skip{display:none}.hero.waiting .skip{display:inline-block}
 .act a,.act button{font:650 16px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;border:0;border-radius:999px;padding:15px 26px;cursor:pointer;text-decoration:none;white-space:nowrap}
 .go,#sound{color:#07080f;background:linear-gradient(100deg,var(--a),var(--b));box-shadow:0 10px 40px rgba(99,102,241,.55)}
 .hero.done .go{animation:glow 2.4s ease-in-out infinite}
@@ -70,7 +71,7 @@ body.record main{max-width:none;padding:0}body.record .hero{display:block;paddin
     <p class="claim">A small model that keeps the reasoning of a large one.</p>
     <div class="sculpt-stage bare"><canvas data-sculpt></canvas></div>
     <div class="act">
-      <div class="during"><button id="sound" type="button"></button></div>
+      <div class="during"><button id="sound" type="button"></button><a class="ghost skip" href="#what">Skip &darr;</a></div>
       <div class="cta">
         <a class="go" href="#what">See how it works &darr;</a>
         <a class="ghost" href="https://swarm.dafonet.com">Get DAFO Swarm</a>
@@ -125,17 +126,19 @@ if (location.hash === "#record") {
   document.body.classList.add("record");
   document.querySelector(".sculpt-stage").classList.remove("bare");
 } else {
-  // The film plays once with its sound, from the start. When its four steps have passed, the sound fades out for good
-  // and the invitation appears; the brain goes on turning in silence.
+  // The film plays once, with its sound, from the start. When its four steps have passed, the sound fades out for good
+  // and the invitation appears; the brain goes on turning in silence. A browser that holds the sound until the visitor
+  // does something makes the film wait on the large brain: the first click or key starts it, so it never plays mute.
   const hero = document.querySelector(".hero"), button = document.getElementById("sound");
   const sound = new Audio("sculpted-model.m4a");
   sound.preload = "auto";
-  const now = () => performance.now() / 1000;
-  let offset = now(), playing = false, done = false;   // without sound the clock is the page's: now() - offset
+  const now = () => performance.now() / 1000, TAU = 2 * Math.PI;
+  let offset = now(), playing = false, waiting = false, done = false;   // without sound the clock is the page's: now() - offset
   const label = () => {
     button.classList.toggle("on", playing);
-    button.innerHTML = playing ? "<i></i><i></i><i></i>Sound on" : "<span>&#9658;</span> Click anywhere to play with sound";
+    button.innerHTML = playing ? "<i></i><i></i><i></i>Sound on" : "<span>&#9658;</span> " + (waiting ? "Click anywhere to play" : "Play with sound");
     button.setAttribute("aria-label", playing ? "Turn the sound off" : "Play the film with sound");
+    hero.classList.toggle("waiting", waiting);
   };
   const silence = () => {            // the film goes on from the same moment, silent
     if (!playing) return;
@@ -149,23 +152,27 @@ if (location.hash === "#record") {
       sound.currentTime = 0;
       sound.volume = 1;
       await sound.play();
-      playing = true; done = false;
+      window.SCULPT_TURN = (window.SCULPT_TURN || 0) + (window.SCULPT_TIME || 0) * TAU / LOOP;   // the brain keeps its angle
+      window.SCULPT_TIME = 0;
+      window.SCULPT_HOLD = undefined;
+      playing = true; waiting = false; done = false;
       hero.classList.remove("done");
-    } catch { playing = false; }     // the browser wants a click first
+    } catch {                        // the browser wants a click first
+      if (!done && !playing) { waiting = true; window.SCULPT_HOLD = 0; }
+    }
     label();
   };
   const clock = () => {
     const time = playing ? sound.currentTime : now() - offset;
     window.SCULPT_TIME = time;
     if (playing && time > BACK) sound.volume = Math.max(0, (LOOP - time) / (LOOP - BACK));
-    if (!done && time >= BACK) { done = true; hero.classList.add("done"); }
+    if (!done && !waiting && time >= BACK) { done = true; hero.classList.add("done"); }
     requestAnimationFrame(clock);
   };
   sound.onended = silence;
   button.onclick = () => playing ? silence() : begin();
   document.getElementById("again").onclick = begin;
-  // A browser that holds the sound until the visitor does something: the first click or key starts the film again, with it.
-  const first = event => { if (!done && !playing && !event.target.closest?.("a,button")) begin(); };
+  const first = event => { if (waiting && !event.target.closest?.("a,button")) begin(); };
   addEventListener("pointerdown", first);
   addEventListener("keydown", first);
   label();
@@ -175,7 +182,7 @@ if (location.hash === "#record") {
 }
 // The picture of a sculpted model, drawn live in three dimensions: a large brain of points; the parts your questions wake; the rest
 // falling away; and a new, smaller brain made of what stayed. No library: a canvas and a perspective projection.
-// Use: <div class="sculpt-stage"><canvas data-sculpt></canvas></div>. `window.SCULPT_TIME` (seconds) fixes the clock, to record it.
+// Use: <div class="sculpt-stage"><canvas data-sculpt></canvas></div>. `window.SCULPT_TIME` (seconds) fixes the clock, to record it or to follow a sound; `SCULPT_HOLD` and `SCULPT_TURN` are for a page that waits before the film.
 (() => {
   const TAU = Math.PI * 2;
   const LOOP = 16.4;
@@ -311,7 +318,7 @@ if (location.hash === "#record") {
 
     function frame(clock) {
       if (!width) return;
-      const t = still ? WHOLE + 1.5 : clock % LOOP;
+      const t = still ? WHOLE + 1.5 : window.SCULPT_HOLD ?? clock % LOOP;   // SCULPT_HOLD: stay at one moment of the film, still turning
       const part = t < WAKE ? 0 : t < CHIP ? 1 : t < JOIN ? 2 : t < WHOLE ? 3 : t < BACK ? 4 : 0;
       if (part !== shown) {
         shown = part;
@@ -322,7 +329,7 @@ if (location.hash === "#record") {
       }
       const back = smooth((t - BACK) / (LOOP - BACK));           // everything returns to the large brain
       const joined = ease(smooth((t - JOIN) / (WHOLE - JOIN)));  // the new brain is complete
-      const turn = still ? .9 : .6 + clock * TAU / LOOP, tilt = .24, zoom = 1 + .2 * joined * (1 - back);
+      const turn = still ? .9 : .6 + clock * TAU / LOOP + (window.SCULPT_TURN || 0), tilt = .24, zoom = 1 + .2 * joined * (1 - back);
       const cosTurn = Math.cos(turn), sinTurn = Math.sin(turn), cosTilt = Math.cos(tilt), sinTilt = Math.sin(tilt);
       const size = Math.min(width, height * 1.05) * .4 * zoom, centreX = width / 2, centreY = height * .45;
       paint.globalCompositeOperation = "source-over";
