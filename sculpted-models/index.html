@@ -11,17 +11,38 @@
 body{margin:0;color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;background:#07080f;
   background-image:radial-gradient(90% 60% at 70% 0%,rgba(79,70,229,.28) 0%,transparent 60%),radial-gradient(60% 50% at 0% 30%,rgba(34,211,238,.10) 0%,transparent 60%)}
 main{max-width:1160px;margin:0 auto;padding:0 28px 90px}
-.top{display:flex;align-items:center;gap:12px;padding:26px 0;font-weight:650}
+html{scroll-behavior:smooth}
+.top{display:flex;align-items:center;gap:12px;padding:22px 0 0;font-weight:650;align-self:stretch}
 .top i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#4f46e5,var(--b))}
-.hero{text-align:center;padding:26px 0 80px;position:relative}
-.hero::before{content:"";position:absolute;inset:-120px -40vw 0;z-index:-1;background:radial-gradient(50% 46% at 50% 56%,rgba(99,102,241,.34) 0%,rgba(34,211,238,.08) 45%,transparent 70%)}
-.sculpt-stage.bare{background:none;box-shadow:none;border-radius:0;max-width:min(880px,78vh);margin:-34px auto -6px}
-#sound{margin-top:26px;font:650 16px inherit;color:#07080f;background:linear-gradient(100deg,var(--a),var(--b));border:0;border-radius:999px;padding:14px 28px;cursor:pointer;box-shadow:0 10px 40px rgba(99,102,241,.5)}
-#sound span{display:inline-block;margin-right:6px}#sound[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-.eyebrow{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--b);border:1px solid rgba(34,211,238,.35);padding:7px 14px;border-radius:999px;margin-bottom:22px}
-h1{font-size:clamp(58px,11vw,150px);line-height:.94;letter-spacing:-.055em;margin:0 0 18px;filter:drop-shadow(0 0 60px rgba(120,112,255,.45));background:linear-gradient(100deg,#fff 20%,#b9b4ff 60%,var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
-.claim{font-size:clamp(22px,3vw,36px);line-height:1.2;font-weight:600;letter-spacing:-.02em;margin:0;position:relative;z-index:1}
-.hero p.body{color:var(--soft);max-width:640px;margin:0 auto;font-size:19px}
+/* The first screen holds the whole film: title, brain, its four steps and what to do next. Nothing to scroll. */
+.hero{height:100vh;height:100svh;min-height:540px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;padding-bottom:16px}
+.hero::before{content:"";position:absolute;inset:0 -40vw;z-index:-1;background:radial-gradient(50% 46% at 50% 56%,rgba(99,102,241,.34) 0%,rgba(34,211,238,.08) 45%,transparent 70%)}
+.sculpt-stage.bare{background:none;box-shadow:none;border-radius:0}
+body:not(.record) .hero .sculpt-stage{flex:1;min-height:0;align-self:stretch;margin-top:-1vh}
+body:not(.record) .hero .sculpt-stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;aspect-ratio:auto;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 80%,transparent)}
+body:not(.record) .hero .sculpt-cap{font-size:clamp(15px,2.2vh,19px);bottom:44px}
+body:not(.record) .hero .sculpt-stage li{font-size:12px;padding:7px 12px}
+.act{position:relative;align-self:stretch;height:66px;flex:none}
+.act>*{position:absolute;inset:0;display:flex;gap:12px;align-items:center;justify-content:center;transition:opacity .7s,transform .7s cubic-bezier(.2,.9,.2,1)}
+.cta{opacity:0;pointer-events:none;transform:translateY(18px) scale(.94)}
+.hero.done .cta{opacity:1;pointer-events:auto;transform:none}
+.hero.done .during{opacity:0;pointer-events:none}
+.act a,.act button{font:650 16px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;border:0;border-radius:999px;padding:15px 26px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.go,#sound{color:#07080f;background:linear-gradient(100deg,var(--a),var(--b));box-shadow:0 10px 40px rgba(99,102,241,.55)}
+.hero.done .go{animation:glow 2.4s ease-in-out infinite}
+#sound{animation:glow 1.8s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 10px 70px rgba(34,211,238,.75),0 0 0 6px rgba(139,133,255,.16)}}
+.ghost,#sound.on{color:var(--ink);background:none;box-shadow:inset 0 0 0 1.5px var(--line);animation:none}
+.again{color:var(--soft);background:none;padding:15px 8px!important;font-weight:500!important;font-size:14.5px!important}
+.again:hover,.ghost:hover{color:#fff}
+#sound i{display:inline-block;width:3px;height:12px;margin-right:3px;border-radius:2px;background:var(--b);animation:bar .8s ease-in-out infinite;vertical-align:-1px}
+#sound i:nth-child(2){animation-delay:.2s}#sound i:nth-child(3){animation-delay:.4s;margin-right:9px}
+@keyframes bar{50%{transform:scaleY(.35)}}
+#sound span{display:inline-block;margin-right:6px}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--b);border:1px solid rgba(34,211,238,.35);padding:7px 14px;border-radius:999px;margin:clamp(6px,2vh,26px) 0 clamp(8px,2vh,22px);flex:none}
+h1{font-size:clamp(44px,min(11vw,15vh),150px);line-height:.94;letter-spacing:-.055em;margin:0 0 .12em;flex:none;filter:drop-shadow(0 0 60px rgba(120,112,255,.45));background:linear-gradient(100deg,#fff 20%,#b9b4ff 60%,var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.claim{font-size:clamp(18px,min(3vw,4.2vh),36px);line-height:1.2;font-weight:600;letter-spacing:-.02em;margin:0;position:relative;z-index:1;flex:none}
+.big{font-size:clamp(22px,2.6vw,30px);line-height:1.35;letter-spacing:-.015em;max-width:880px;margin:0;color:#d5d9f0}
 h2{font-size:clamp(28px,3.6vw,42px);letter-spacing:-.03em;line-height:1.1;margin:0 0 12px}
 section{padding:64px 0;border-top:1px solid var(--line)}
 .lead{color:var(--soft);max-width:720px;margin:0 0 30px}
@@ -33,23 +54,34 @@ section{padding:64px 0;border-top:1px solid var(--line)}
 blockquote{margin:0;font-size:clamp(26px,3.6vw,46px);line-height:1.15;letter-spacing:-.03em;font-weight:650;max-width:900px}
 blockquote span{color:var(--soft);display:block;font-size:19px;font-weight:400;letter-spacing:0;line-height:1.5;margin-top:18px;max-width:640px}
 footer{color:var(--soft);font-size:14.5px;padding-top:40px;border-top:1px solid var(--line)}
-@media (max-width:860px){.three,.four{grid-template-columns:1fr}.hero{padding-bottom:50px}.sculpt-stage.bare{margin-top:-10px}}
+@media (max-width:860px){.three,.four{grid-template-columns:1fr}}
+@media (max-width:620px){.act{height:112px}.act>*{flex-wrap:wrap;gap:6px 10px;align-content:center}.act a,.act button{padding:12px 18px;font-size:14.5px}}
 /* Only the stage, to record it. */
 body.record{background:#07080f}body.record main>*:not(.hero),body.record .hero>*:not(.sculpt-stage),body.record .hero::before{display:none}
-body.record main{max-width:none;padding:0}body.record .hero{display:block;padding:0}body.record .sculpt-stage{width:800px;max-width:none;margin:0;border-radius:0}
+body.record main{max-width:none;padding:0}body.record .hero{display:block;padding:0;height:auto;min-height:0}body.record .sculpt-stage{width:800px;max-width:none;margin:0;border-radius:0}
 </style>
 </head>
 <body>
 <main>
-  <div class="top"><i></i>DAFO Model Studio</div>
   <div class="hero">
+    <div class="top"><i></i>DAFO Model Studio</div>
     <span class="eyebrow">A new concept for language models</span>
     <h1>Sculpted models</h1>
     <p class="claim">A small model that keeps the reasoning of a large one.</p>
     <div class="sculpt-stage bare"><canvas data-sculpt></canvas></div>
-    <p class="body">We start from a model big enough to know and to reason, find the parts your questions use, and build a new model from only those. An exam with your own questions checks that the reasoning is still there.</p>
-    <button id="sound" type="button" aria-pressed="false"><span>&#9658;</span> Play with sound</button>
+    <div class="act">
+      <div class="during"><button id="sound" type="button"></button></div>
+      <div class="cta">
+        <a class="go" href="#what">See how it works &darr;</a>
+        <a class="ghost" href="https://swarm.dafonet.com">Get DAFO Swarm</a>
+        <button class="again" id="again" type="button">&#8635; Replay with sound</button>
+      </div>
+    </div>
   </div>
+
+  <section id="what">
+    <p class="big">We start from a model big enough to know and to reason, find the parts your questions use, and build a new model from only those. An exam with your own questions checks that the reasoning is still there.</p>
+  </section>
 
   <section>
     <h2>Not a large model. Not a small one.</h2>
@@ -88,31 +120,58 @@ body.record main{max-width:none;padding:0}body.record .hero{display:block;paddin
   <footer>DAFO Model Studio for macOS (Apple silicon) is in development.</footer>
 </main>
 <script>
-const LOOP = 16.4, button = document.getElementById("sound");
+const LOOP = 16.4, BACK = 14.8;   // BACK: the four steps have passed.
 if (location.hash === "#record") {
   document.body.classList.add("record");
   document.querySelector(".sculpt-stage").classList.remove("bare");
 } else {
-  // The film and its sound share one clock: with sound, the sound's; without, the page's, going on from where the sound stopped.
+  // The film plays once with its sound, from the start. When its four steps have passed, the sound fades out for good
+  // and the invitation appears; the brain goes on turning in silence.
+  const hero = document.querySelector(".hero"), button = document.getElementById("sound");
   const sound = new Audio("sculpted-model.m4a");
-  sound.loop = true;
-  let offset = performance.now() / 1000;
+  sound.preload = "auto";
+  const now = () => performance.now() / 1000;
+  let offset = now(), playing = false, done = false;   // without sound the clock is the page's: now() - offset
+  const label = () => {
+    button.classList.toggle("on", playing);
+    button.innerHTML = playing ? "<i></i><i></i><i></i>Sound on" : "<span>&#9658;</span> Click anywhere to play with sound";
+    button.setAttribute("aria-label", playing ? "Turn the sound off" : "Play the film with sound");
+  };
+  const silence = () => {            // the film goes on from the same moment, silent
+    if (!playing) return;
+    offset = now() - sound.currentTime;
+    playing = false;
+    sound.pause();
+    label();
+  };
+  const begin = async () => {        // the film from its start, with sound
+    try {
+      sound.currentTime = 0;
+      sound.volume = 1;
+      await sound.play();
+      playing = true; done = false;
+      hero.classList.remove("done");
+    } catch { playing = false; }     // the browser wants a click first
+    label();
+  };
   const clock = () => {
-    window.SCULPT_TIME = sound.paused ? performance.now() / 1000 - offset : sound.currentTime;
+    const time = playing ? sound.currentTime : now() - offset;
+    window.SCULPT_TIME = time;
+    if (playing && time > BACK) sound.volume = Math.max(0, (LOOP - time) / (LOOP - BACK));
+    if (!done && time >= BACK) { done = true; hero.classList.add("done"); }
     requestAnimationFrame(clock);
   };
+  sound.onended = silence;
+  button.onclick = () => playing ? silence() : begin();
+  document.getElementById("again").onclick = begin;
+  // A browser that holds the sound until the visitor does something: the first click or key starts the film again, with it.
+  const first = event => { if (!done && !playing && !event.target.closest?.("a,button")) begin(); };
+  addEventListener("pointerdown", first);
+  addEventListener("keydown", first);
+  label();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { done = true; hero.classList.add("done"); }
+  else begin();
   clock();
-  const label = playing => { button.setAttribute("aria-pressed", playing); button.innerHTML = playing ? "<span>&#10073;&#10073;</span> Sound off" : "<span>&#9658;</span> Play with sound"; };
-  button.onclick = async () => {
-    if (sound.paused) {
-      sound.currentTime = window.SCULPT_TIME % LOOP;
-      try { await sound.play(); label(true); } catch { label(false); }
-    } else {
-      sound.pause();
-      offset = performance.now() / 1000 - sound.currentTime;
-      label(false);
-    }
-  };
 }
 // The picture of a sculpted model, drawn live in three dimensions: a large brain of points; the parts your questions wake; the rest
 // falling away; and a new, smaller brain made of what stayed. No library: a canvas and a perspective projection.
