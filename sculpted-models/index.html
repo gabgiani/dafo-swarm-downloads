@@ -98,6 +98,14 @@ input[type=range]{flex:1;max-width:300px;accent-color:var(--b);height:28px;curso
 .choose button:hover{border-color:var(--b)}
 .ends{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .foot{font-size:13px;color:var(--soft);margin:16px 0 0}
+.road{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+.road>i{align-self:center;font-style:normal;font-size:24px;color:var(--b)}
+.stop{border:1px solid var(--line);border-radius:16px;padding:14px 15px;background:rgba(255,255,255,.03)}
+.stop b{display:block;font-size:16.5px;margin-bottom:3px}.stop p{margin:0 0 9px;color:var(--soft);font-size:13.5px;line-height:1.4}
+.stop span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.stop.lit{background:linear-gradient(#0e1022,#0e1022) padding-box,linear-gradient(120deg,var(--a),var(--b)) border-box;border:1.5px solid transparent}
+.stop.lit span{color:var(--good)}
+.more{color:var(--b);font-weight:650;font-size:15px;text-decoration:none}.more:hover{text-decoration:underline}
 
 /* Moving between pages. */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:14px;padding:16px 22px 20px;transition:opacity .5s;
@@ -128,7 +136,7 @@ body.story .turn{opacity:.7}
   body:not(.record) .sculpt-cap{bottom:174px}body:not(.record) .sculpt-stage ol{bottom:140px}
   .three{grid-template-columns:1fr 1fr 1fr}.card{padding:9px 10px}.card p{display:none}.asks{grid-template-columns:1fr}.asks button{padding:7px 10px}
   .bar{gap:8px;padding:12px 12px 16px}.bar button{padding:9px 13px}
-  .text{max-height:70vh}.note,.chips,.foot{display:none}h2{font-size:26px}.lines p{font-size:14.5px}
+  .text{max-height:70vh}.note,.chips,.foot{display:none}.road{grid-template-columns:1fr}.road>i{display:none}.stop p{display:none}h2{font-size:26px}.lines p{font-size:14.5px}
 }
 /* Only the brain, to record the film. */
 body.record{overflow:auto}body.record .page,body.record .bar,body.record .turn{display:none}
@@ -148,7 +156,7 @@ body.record .sculpt-stage{width:800px;max-width:none;margin:0;border-radius:0}
     <div class="during"><button id="sound" class="pill go" type="button"></button><a class="pill ghost skip" href="#block">Skip &darr;</a></div>
     <div class="cta">
       <a class="pill go" id="start" href="#block">See how it works &darr;</a>
-      <a class="pill ghost" href="https://swarm.dafonet.com/">Get DAFO Swarm</a>
+      <a class="pill ghost" href="https://github.com/gabgiani/dafo-swarm-downloads/releases/download/model-sculpt-v0.1.0/DAFO-Model-Sculpt-0.1.0.dmg" >Download for Mac</a>
       <button class="pill again" id="again" type="button">&#8635; Replay with sound</button>
     </div>
   </div>
@@ -197,12 +205,12 @@ body.record .sculpt-stage{width:800px;max-width:none;margin:0;border-radius:0}
 <section class="page tell" id="piece"><div class="text">
   <div class="kicker"></div><h2></h2><div class="lines"></div>
   <div class="widget ends">
-    <a class="pill go" href="https://swarm.dafonet.com/">Get DAFO Swarm</a>
-    <a class="pill ghost" id="app" href="https://github.com/gabgiani/dafo-swarm-downloads/releases/download/model-sculpt-v0.1.0/DAFO-Model-Sculpt-0.1.0.dmg">Download DAFO Model Sculpt for Mac</a>
+    <a class="pill go" href="https://github.com/gabgiani/dafo-swarm-downloads/releases/download/model-sculpt-v0.1.0/DAFO-Model-Sculpt-0.1.0.dmg" >Download DAFO Model Sculpt for Mac</a>
     <button class="pill again" id="rewatch" type="button">&#8635; Watch the film again</button>
   </div>
   <p class="foot">Research preview 0.1.0 for macOS 14 or later on Apple silicon. Research software: you are responsible for its use.</p>
 </div></section>
+
 
 <div class="turn">Drag to turn the model</div>
 <nav class="bar" aria-label="Pages of the story">
@@ -220,177 +228,7 @@ body.record .sculpt-stage{width:800px;max-width:none;margin:0;border-radius:0}
 
 <script>
 const LOOP = 16.4, WAKE = 2.4, CHIP = 5.4, WHOLE = 10.8, BACK = 14.8, TAU = 2 * Math.PI;   // moments of the film, as in brain.js
-const STORY = {
-  "voices": {"heart": "af_heart", "george": "bm_george"},
-  "speed": 0.94,
-  "pages": [
-    {"id": "block", "kicker": "The block", "title": "It starts with a block.", "lines": [
-      {"show": "Every sculpture begins with a block."},
-      {"show": "Ours is a large language model: a mixture of experts, big enough to truly know things, and to reason about them."},
-      {"show": "It is brilliant.", "pause": 0.5},
-      {"show": "And it is heavy. Far too heavy for the computer on your desk."}
-    ]},
-    {"id": "small", "kicker": "Not a small model", "title": "Small from birth is small at everything.", "lines": [
-      {"show": "The usual answer is a small model."},
-      {"show": "Small from birth. Trained that size."},
-      {"show": "It fits. But it is small at everything: less knowledge, less reasoning, on every subject. Yours included.", "pause": 0.6},
-      {"show": "A sculpted model is made another way."}
-    ]},
-    {"id": "questions", "kicker": "Your questions", "title": "Your questions wake the experts.", "lines": [
-      {"show": "We don't guess what you need. We ask."},
-      {"show": "Your own questions go to the complete model, and we watch."},
-      {"show": "For every word, it wakes only a few of its experts. And different work wakes different experts."},
-      {"show": "Try it. Pick a question, and see who answers."}
-    ]},
-    {"id": "sculpt", "kicker": "Sculpt", "title": "Then, the chisel.", "lines": [
-      {"show": "Now, the chisel."},
-      {"show": "The experts your questions never use are taken away."},
-      {"show": "Nothing is retrained. Nothing is added."},
-      {"show": "What remains is the original material: the part of the model your work really uses."},
-      {"show": "Drag the slider, and sculpt."}
-    ]},
-    {"id": "exam", "kicker": "The exam", "title": "Measured, not assumed.", "lines": [
-      {"show": "But you can take away too much."},
-      {"show": "So every sculpted model sits an exam: your questions, again, graded by an agent of your own DAFO Swarm.", "say": "So every sculpted model sits an exam: your questions, again, graded by an agent of your own Dafo Swarm."},
-      {"show": "More than three wrong answers, and the piece is thrown away.", "pause": 0.7},
-      {"show": "We go back to the block, keep more, and sculpt again."}
-    ]},
-    {"id": "piece", "kicker": "The piece", "title": "The piece can only be as good as the block.", "lines": [
-      {"show": "The piece can only be as good as the block."},
-      {"show": "Sculpting adds nothing. It keeps what was already there. That is why we start big.", "pause": 0.7},
-      {"show": "A sculpted model: a small model, that keeps the reasoning of a large one."},
-      {"show": "Proven by your own questions."}
-    ]}
-  ]
-}
-, CUES = {
- "heart": [
-  {
-   "file": "narration/heart-1.m4a",
-   "starts": [
-    0.35,
-    2.74,
-    10.31,
-    11.86
-   ],
-   "seconds": 15.83
-  },
-  {
-   "file": "narration/heart-2.m4a",
-   "starts": [
-    0.35,
-    2.98,
-    5.66,
-    12.87
-   ],
-   "seconds": 15.82
-  },
-  {
-   "file": "narration/heart-3.m4a",
-   "starts": [
-    0.35,
-    2.88,
-    6.54,
-    12.5
-   ],
-   "seconds": 15.73
-  },
-  {
-   "file": "narration/heart-4.m4a",
-   "starts": [
-    0.35,
-    1.77,
-    5.17,
-    8.21,
-    13.7
-   ],
-   "seconds": 15.83
-  },
-  {
-   "file": "narration/heart-5.m4a",
-   "starts": [
-    0.35,
-    2.4,
-    9.99,
-    13.93
-   ],
-   "seconds": 17.41
-  },
-  {
-   "file": "narration/heart-6.m4a",
-   "starts": [
-    0.35,
-    3.02,
-    8.47,
-    13.39
-   ],
-   "seconds": 15.65
-  }
- ],
- "george": [
-  {
-   "file": "narration/george-1.m4a",
-   "starts": [
-    0.35,
-    3.35,
-    11.6,
-    13.43
-   ],
-   "seconds": 17.94
-  },
-  {
-   "file": "narration/george-2.m4a",
-   "starts": [
-    0.35,
-    3.57,
-    6.63,
-    14.41
-   ],
-   "seconds": 17.8
-  },
-  {
-   "file": "narration/george-3.m4a",
-   "starts": [
-    0.35,
-    3.21,
-    7.6,
-    14.19
-   ],
-   "seconds": 17.98
-  },
-  {
-   "file": "narration/george-4.m4a",
-   "starts": [
-    0.35,
-    2.14,
-    6.35,
-    9.79,
-    16.18
-   ],
-   "seconds": 18.99
-  },
-  {
-   "file": "narration/george-5.m4a",
-   "starts": [
-    0.35,
-    2.77,
-    11.03,
-    15.57
-   ],
-   "seconds": 19.61
-  },
-  {
-   "file": "narration/george-6.m4a",
-   "starts": [
-    0.35,
-    3.53,
-    9.62,
-    15.06
-   ],
-   "seconds": 18.11
-  }
- ]
-};
+const STORY = {"voices": {"heart": "af_heart", "george": "bm_george"}, "speed": 0.94, "pages": [{"id": "block", "kicker": "The block", "title": "It starts with a block.", "lines": [{"show": "Every sculpture begins with a block."}, {"show": "Ours is a large language model: a mixture of experts, big enough to truly know things, and to reason about them."}, {"show": "It is brilliant.", "pause": 0.5}, {"show": "And it is heavy. Far too heavy for the computer on your desk."}]}, {"id": "small", "kicker": "Not a small model", "title": "Small from birth is small at everything.", "lines": [{"show": "The usual answer is a small model."}, {"show": "Small from birth. Trained that size."}, {"show": "It fits. But it is small at everything: less knowledge, less reasoning, on every subject. Yours included.", "pause": 0.6}, {"show": "A sculpted model is made another way."}]}, {"id": "questions", "kicker": "Your questions", "title": "Your questions wake the experts.", "lines": [{"show": "We don't guess what you need. We ask."}, {"show": "Your own questions go to the complete model, and we watch."}, {"show": "For every word, it wakes only a few of its experts. And different work wakes different experts."}, {"show": "Try it. Pick a question, and see who answers."}]}, {"id": "sculpt", "kicker": "Sculpt", "title": "Then, the chisel.", "lines": [{"show": "Now, the chisel."}, {"show": "The experts your questions never use are taken away."}, {"show": "Nothing is retrained. Nothing is added."}, {"show": "What remains is the original material: the part of the model your work really uses."}, {"show": "Drag the slider, and sculpt."}]}, {"id": "exam", "kicker": "The exam", "title": "Measured, not assumed.", "lines": [{"show": "But you can take away too much."}, {"show": "So every sculpted model sits an exam: your questions, again, graded by an agent of your own DAFO Swarm.", "say": "So every sculpted model sits an exam: your questions, again, graded by an agent of your own Dafo Swarm."}, {"show": "More than three wrong answers, and the piece is thrown away.", "pause": 0.7}, {"show": "We go back to the block, keep more, and sculpt again."}]}, {"id": "piece", "kicker": "The piece", "title": "The piece can only be as good as the block.", "lines": [{"show": "The piece can only be as good as the block."}, {"show": "Sculpting adds nothing. It keeps what was already there. That is why we start big.", "pause": 0.7}, {"show": "A sculpted model: a small model, that keeps the reasoning of a large one."}, {"show": "Proven by your own questions."}]}]}, CUES = {"heart": [{"file": "narration/heart-1.m4a", "starts": [0.35, 2.74, 10.31, 11.85], "seconds": 15.82}, {"file": "narration/heart-2.m4a", "starts": [0.35, 2.98, 5.66, 12.86], "seconds": 15.82}, {"file": "narration/heart-3.m4a", "starts": [0.35, 2.89, 6.55, 12.51], "seconds": 15.74}, {"file": "narration/heart-4.m4a", "starts": [0.35, 1.77, 5.17, 8.21, 13.7], "seconds": 15.83}, {"file": "narration/heart-5.m4a", "starts": [0.35, 2.4, 9.99, 13.94], "seconds": 17.41}, {"file": "narration/heart-6.m4a", "starts": [0.35, 3.02, 8.46, 13.39], "seconds": 15.65}], "george": [{"file": "narration/george-1.m4a", "starts": [0.35, 3.35, 11.6, 13.43], "seconds": 17.94}, {"file": "narration/george-2.m4a", "starts": [0.35, 3.57, 6.63, 14.39], "seconds": 17.79}, {"file": "narration/george-3.m4a", "starts": [0.35, 3.21, 7.6, 14.2], "seconds": 18.0}, {"file": "narration/george-4.m4a", "starts": [0.35, 2.14, 6.35, 9.79, 16.17], "seconds": 18.98}, {"file": "narration/george-5.m4a", "starts": [0.35, 2.77, 11.03, 15.57], "seconds": 19.61}, {"file": "narration/george-6.m4a", "starts": [0.35, 3.53, 9.62, 15.06], "seconds": 18.11}]};
 if (location.hash === "#record") {
   document.body.classList.add("record");
   document.querySelector(".sculpt-stage").classList.remove("bare");
@@ -614,6 +452,7 @@ if (location.hash === "#record") {
     () => { pages[4].querySelector(".slot").append(box); if (!asked.size) askAll(0); sculpt(sculpted); hold.go(sculpted >= 1 ? 12.4 : CHIP + sculpted * (WHOLE - CHIP)); },
     () => { if (!asked.size) askAll(0); sculpt(1); hold.go(12.4); examining++; [...marks.children].forEach(cell => cell.className = ""); verdict.className = "verdict"; verdict.textContent = "20 of your questions, asked again."; },
     () => { hold.go(12.4); },
+    () => { hold.go(12.4); },
   ];
   const CUE = [null, null,
     line => light(line < 3 ? "slm" : "sculpted"),
@@ -621,6 +460,7 @@ if (location.hash === "#record") {
     line => line === 1 && !explored && carve(),
     line => !explored && (line === 2 ? examine("few") : line === 3 && examine("enough")),
     null,
+    line => document.querySelectorAll(".stop").forEach((stop, n) => stop.classList.toggle("lit", line < 2 ? n === 0 : n === Math.min(line - 1, 1))),
   ];
 
   // ---- Moving between pages: buttons, dots, keys, the wheel and a swipe.
