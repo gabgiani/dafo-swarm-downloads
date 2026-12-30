@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sculpted models · DAFO</title>
+<meta name="description" content="A sculpted model is a small language model cut out of a large one: it keeps the parts your questions use, and an exam checks that the reasoning is still there.">
+<style>
+:root{--ink:#eef0fa;--soft:#9aa3c7;--line:rgba(140,150,200,.18);--a:#8b85ff;--b:#22d3ee}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;background:#07080f;
+  background-image:radial-gradient(90% 60% at 70% 0%,rgba(79,70,229,.28) 0%,transparent 60%),radial-gradient(60% 50% at 0% 30%,rgba(34,211,238,.10) 0%,transparent 60%)}
+main{max-width:1160px;margin:0 auto;padding:0 28px 90px}
+.top{display:flex;align-items:center;gap:12px;padding:26px 0;font-weight:650}
+.top i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#4f46e5,var(--b))}
+.hero{text-align:center;padding:26px 0 80px;position:relative}
+.hero::before{content:"";position:absolute;inset:-120px -40vw 0;z-index:-1;background:radial-gradient(50% 46% at 50% 56%,rgba(99,102,241,.34) 0%,rgba(34,211,238,.08) 45%,transparent 70%)}
+.sculpt-stage.bare{background:none;box-shadow:none;border-radius:0;max-width:min(880px,78vh);margin:-34px auto -6px}
+#sound{margin-top:26px;font:650 16px inherit;color:#07080f;background:linear-gradient(100deg,var(--a),var(--b));border:0;border-radius:999px;padding:14px 28px;cursor:pointer;box-shadow:0 10px 40px rgba(99,102,241,.5)}
+#sound span{display:inline-block;margin-right:6px}#sound[aria-pressed=true]{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--b);border:1px solid rgba(34,211,238,.35);padding:7px 14px;border-radius:999px;margin-bottom:22px}
+h1{font-size:clamp(58px,11vw,150px);line-height:.94;letter-spacing:-.055em;margin:0 0 18px;filter:drop-shadow(0 0 60px rgba(120,112,255,.45));background:linear-gradient(100deg,#fff 20%,#b9b4ff 60%,var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.claim{font-size:clamp(22px,3vw,36px);line-height:1.2;font-weight:600;letter-spacing:-.02em;margin:0;position:relative;z-index:1}
+.hero p.body{color:var(--soft);max-width:640px;margin:0 auto;font-size:19px}
+h2{font-size:clamp(28px,3.6vw,42px);letter-spacing:-.03em;line-height:1.1;margin:0 0 12px}
+section{padding:64px 0;border-top:1px solid var(--line)}
+.lead{color:var(--soft);max-width:720px;margin:0 0 30px}
+.three,.four{display:grid;gap:16px}.three{grid-template-columns:repeat(3,1fr)}.four{grid-template-columns:repeat(4,1fr)}
+.card{border:1px solid var(--line);border-radius:20px;padding:24px;background:rgba(255,255,255,.03)}
+.card b{display:block;font-size:20px;margin-bottom:6px}.card p{margin:0;color:var(--soft);font-size:15.5px}
+.card.mine{border-color:transparent;background:linear-gradient(#0e1022,#0e1022) padding-box,linear-gradient(120deg,var(--a),var(--b)) border-box;border:1.5px solid transparent}
+.card .n{display:inline-flex;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#07080f;background:linear-gradient(120deg,var(--a),var(--b));margin-bottom:14px}
+blockquote{margin:0;font-size:clamp(26px,3.6vw,46px);line-height:1.15;letter-spacing:-.03em;font-weight:650;max-width:900px}
+blockquote span{color:var(--soft);display:block;font-size:19px;font-weight:400;letter-spacing:0;line-height:1.5;margin-top:18px;max-width:640px}
+footer{color:var(--soft);font-size:14.5px;padding-top:40px;border-top:1px solid var(--line)}
+@media (max-width:860px){.three,.four{grid-template-columns:1fr}.hero{padding-bottom:50px}.sculpt-stage.bare{margin-top:-10px}}
+/* Only the stage, to record it. */
+body.record{background:#07080f}body.record main>*:not(.hero),body.record .hero>*:not(.sculpt-stage),body.record .hero::before{display:none}
+body.record main{max-width:none;padding:0}body.record .hero{display:block;padding:0}body.record .sculpt-stage{width:800px;max-width:none;margin:0;border-radius:0}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><i></i>DAFO Model Studio</div>
+  <div class="hero">
+    <span class="eyebrow">A new concept for language models</span>
+    <h1>Sculpted models</h1>
+    <p class="claim">A small model that keeps the reasoning of a large one.</p>
+    <div class="sculpt-stage bare"><canvas data-sculpt></canvas></div>
+    <p class="body">We start from a model big enough to know and to reason, find the parts your questions use, and build a new model from only those. An exam with your own questions checks that the reasoning is still there.</p>
+    <button id="sound" type="button" aria-pressed="false"><span>&#9658;</span> Play with sound</button>
+  </div>
+
+  <section>
+    <h2>Not a large model. Not a small one.</h2>
+    <p class="lead">A small language model is small at everything: less knowledge and less reasoning on every subject, yours included. A sculpted model is made another way.</p>
+    <div class="three">
+      <div class="card"><b>LLM</b><p>The whole block. It knows about a great many things, and it takes a great deal of memory.</p></div>
+      <div class="card"><b>SLM</b><p>Small from the start: it was trained that size, with less of everything.</p></div>
+      <div class="card mine"><b>Sculpted model</b><p>Cut out of a large one, so it starts with its knowledge and its reasoning. It carries what your work uses and leaves the rest out.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <blockquote>The piece can only be as good as the block.<span>A sculptor takes away the stone the figure does not need, and adds nothing. Sculpting a model is the same: it keeps what is already there and never adds knowledge or reasoning. That is why it starts big.</span></blockquote>
+  </section>
+
+  <section>
+    <h2>How a model is sculpted</h2>
+    <p class="lead">A mixture-of-experts model wakes only a few of its experts for each word, and different work wakes different ones.</p>
+    <div class="four">
+      <div class="card"><span class="n">1</span><b>Start big</b><p>A large open model, whole, on your own machine.</p></div>
+      <div class="card"><span class="n">2</span><b>Ask your questions</b><p>The complete model answers them while the experts it wakes are recorded.</p></div>
+      <div class="card"><span class="n">3</span><b>Sculpt</b><p>The experts your questions never use are taken away. Nothing is retrained.</p></div>
+      <div class="card"><span class="n">4</span><b>Examine</b><p>The new model answers again and is graded. More than 3 wrong answers and it is thrown away.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Measured, not assumed</h2>
+    <div class="three">
+      <div class="card"><b>Not every cut passes</b><p>Take away too much and the answers get worse. The exam says so, and you sculpt again keeping more.</p></div>
+      <div class="card"><b>The block stays whole</b><p>Sculpting makes a copy. The same large model gives one piece for finance and another for customer service.</p></div>
+      <div class="card"><b>Best at your kind of work</b><p>Outside the questions you gave, expect it to be weaker than the complete model.</p></div>
+    </div>
+  </section>
+
+  <footer>DAFO Model Studio for macOS (Apple silicon) is in development.</footer>
+</main>
+<script>
+const LOOP = 16.4, button = document.getElementById("sound");
+if (location.hash === "#record") {
+  document.body.classList.add("record");
+  document.querySelector(".sculpt-stage").classList.remove("bare");
+} else {
+  // The film and its sound share one clock: with sound, the sound's; without, the page's, going on from where the sound stopped.
+  const sound = new Audio("sculpted-model.m4a");
+  sound.loop = true;
+  let offset = performance.now() / 1000;
+  const clock = () => {
+    window.SCULPT_TIME = sound.paused ? performance.now() / 1000 - offset : sound.currentTime;
+    requestAnimationFrame(clock);
+  };
+  clock();
+  const label = playing => { button.setAttribute("aria-pressed", playing); button.innerHTML = playing ? "<span>&#10073;&#10073;</span> Sound off" : "<span>&#9658;</span> Play with sound"; };
+  button.onclick = async () => {
+    if (sound.paused) {
+      sound.currentTime = window.SCULPT_TIME % LOOP;
+      try { await sound.play(); label(true); } catch { label(false); }
+    } else {
+      sound.pause();
+      offset = performance.now() / 1000 - sound.currentTime;
+      label(false);
+    }
+  };
+}
+// The picture of a sculpted model, drawn live in three dimensions: a large brain of points; the parts your questions wake; the rest
+// falling away; and a new, smaller brain made of what stayed. No library: a canvas and a perspective projection.
+// Use: <div class="sculpt-stage"><canvas data-sculpt></canvas></div>. `window.SCULPT_TIME` (seconds) fixes the clock, to record it.
+(() => {
+  const TAU = Math.PI * 2;
+  const LOOP = 16.4;
+  // When each part of the story starts, in seconds of the loop.
+  const WAKE = 2.4, CHIP = 5.4, JOIN = 8.2, WHOLE = 10.8, BACK = 14.8;
+  const CAPTIONS = ["A large model: all its knowledge and its reasoning", "Your questions wake the parts they need", "What they never use is taken away",
+    "What stayed is put together again", "A sculpted model: smaller, made of the original"];
+  const STEPS = ["Large model", "Your questions", "Sculpt", "Sculpted model"];
+
+  const style = document.createElement("style");
+  style.textContent = `
+.sculpt-stage{position:relative;border-radius:22px;overflow:hidden;background:radial-gradient(120% 100% at 50% 35%,#1b1e4b 0%,#0b0d1a 62%,#07080f 100%);box-shadow:0 24px 60px rgba(15,18,60,.35)}
+.sculpt-stage canvas{display:block;width:100%;aspect-ratio:1/0.92}
+.sculpt-stage .sculpt-cap{position:absolute;left:0;right:0;bottom:46px;text-align:center;color:#e8eaf6;font:600 14.5px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;padding:0 18px;transition:opacity .35s ease}
+.sculpt-stage ol{position:absolute;left:0;right:0;bottom:14px;margin:0;padding:0;list-style:none;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.sculpt-stage li{font:600 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#7d86a8;padding:6px 10px;border-radius:999px;border:1px solid rgba(125,134,168,.28);transition:all .35s ease}
+.sculpt-stage li.on{color:#0b0d1a;background:linear-gradient(90deg,#8b85ff,#22d3ee);border-color:transparent}`;
+  document.head.appendChild(style);
+
+  // The same shape at every start.
+  let seed = 20261230;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const smooth = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+  // The folds of the cortex: where this is near zero there is a groove.
+  const folds = (x, y, z) => (Math.sin(8.5 * x + 2.4 * Math.sin(5.5 * z + 1.3 * y)) + Math.sin(8.5 * z + 2.4 * Math.sin(5.5 * y - 1.7 * x))
+    + Math.sin(8.5 * y + 2.4 * Math.sin(5.5 * x + z))) / 3;
+
+  /// One point of a brain: x across, y up, z to the front. Grooves are left almost empty, so the folds show.
+  function brainPoint() {
+    for (;;) {
+      const part = random();
+      const u = 2 * random() - 1, around = TAU * random(), flat = Math.sqrt(1 - u * u);
+      let x = flat * Math.cos(around), y = u, z = flat * Math.sin(around);
+      if (part < .84) {
+        // The two hemispheres: longer than wide, flatter below, with the fissure between them.
+        x *= .74; y *= .62; z *= 1;
+        if (y < 0) y *= .7;
+        x *= 1 - .13 * z * (z > 0 ? 1 : .4);
+        const groove = folds(x, y, z);
+        if (Math.abs(groove) < .13 && random() < .9) continue;
+        const swell = 1 + .05 * groove;
+        x *= swell; y *= swell; z *= swell;
+        const middle = Math.exp(-(x / .075) * (x / .075));
+        if (y > -.1) { y -= .17 * middle; if (middle > .55 && random() < .8) continue; }
+        x += Math.sign(x) * .028;
+        // The temporal lobe, below and to the side.
+        if (y < -.12 && Math.abs(z) < .55) y -= .1 * Math.exp(-(z / .4) * (z / .4)) * Math.min(1, Math.abs(x) / .4);
+        return [x, y, z, .55 + .45 * Math.min(1, Math.abs(groove) * 2.2)];
+      }
+      if (part < .96) {
+        // The cerebellum, behind and below, in thin leaves.
+        x = x * .46; y = y * .22 - .47; z = z * .3 - .6;
+        if (Math.sin(y * 58) > .35 && random() < .85) continue;
+        return [x, y, z, .7];
+      }
+      // The stem.
+      const down = random(), turn = TAU * random();
+      return [.085 * Math.cos(turn), -.42 - .5 * down, -.3 + .1 * down + .085 * Math.sin(turn), .6];
+    }
+  }
+
+  function build(count) {
+    const points = Array.from({length: count}, brainPoint);
+    // The parts the questions use: whole regions, with soft edges.
+    const wanted = points.map(([x, y, z]) => Math.sin(3.3 * x + .7) + Math.sin(4.1 * y - 1.1) + Math.sin(2.9 * z + 2) + Math.sin(5 * (.6 * x + .8 * z) + .4) + .55 * (random() - .5));
+    const cut = [...wanted].sort((a, b) => b - a)[Math.floor(count * .36)];
+    const kept = points.map((_, i) => wanted[i] > cut);
+    // Where each kept point goes in the new brain: a whole brain again, smaller. Points travel to the side they already are on.
+    const where = ([x, y, z]) => Math.floor((Math.atan2(x, z) + Math.PI) / TAU * 28) * 10 + y;
+    const movers = points.map((p, i) => i).filter(i => kept[i]).sort((a, b) => where(points[a]) - where(points[b]));
+    const places = Array.from({length: movers.length}, brainPoint).sort((a, b) => where(a) - where(b));
+    const target = new Array(count).fill(null);
+    movers.forEach((index, n) => target[index] = places[n].map((v, axis) => axis < 3 ? v * .64 : v));
+    // Threads between neighbours of the new brain.
+    const threads = [];
+    for (let n = 0; n < movers.length; n += 3) {
+      const a = target[movers[n]];
+      let best = -1, near = 1e9;
+      for (let m = 0; m < movers.length; m++) {
+        if (m === n) continue;
+        const b = target[movers[m]], d = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+        if (d < near && d > .0006) { near = d; best = m; }
+      }
+      if (best >= 0 && near < .02) threads.push([movers[n], movers[best], random()]);
+    }
+    const list = points.map(([x, y, z, shade], i) => ({x, y, z, shade, kept: kept[i], to: target[i], wave: (1 - (z + 1) / 2) * .8 + .2 * random(), late: random(),
+      // Chips fly outwards and fall.
+      push: [x * (.25 + .5 * random()), .15 + .3 * random(), z * (.25 + .5 * random())], ghost: i % 3 === 0}));
+    return {list, threads};
+  }
+
+  function sprite(stops) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 64;
+    const paint = canvas.getContext("2d"), glow = paint.createRadialGradient(32, 32, 0, 32, 32, 32);
+    stops.forEach(([at, colour]) => glow.addColorStop(at, colour));
+    paint.fillStyle = glow;
+    paint.fillRect(0, 0, 64, 64);
+    return canvas;
+  }
+
+  function mount(canvas) {
+    const stage = canvas.parentElement;
+    const caption = document.createElement("div");
+    caption.className = "sculpt-cap";
+    const steps = document.createElement("ol");
+    steps.innerHTML = STEPS.map(name => `<li>${name}</li>`).join("");
+    stage.append(caption, steps);
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", "A large brain of points; some light up, the rest falls away, and the lit ones form a new, smaller brain.");
+
+    const {list, threads} = build(5200);
+    // Dust around the brain, for depth.
+    const dust = Array.from({length: 130}, () => {
+      const u = 2 * random() - 1, around = TAU * random(), flat = Math.sqrt(1 - u * u), far = 1.35 + 1.1 * random();
+      return [flat * Math.cos(around) * far, u * far * .8, flat * Math.sin(around) * far, .3 + .7 * random()];
+    });
+    const cold = sprite([[0, "rgba(214,222,245,.95)"], [.3, "rgba(132,150,205,.5)"], [1, "rgba(90,105,170,0)"]]);
+    const hot = sprite([[0, "rgba(255,255,255,1)"], [.22, "rgba(140,220,255,.95)"], [.55, "rgba(109,102,255,.5)"], [1, "rgba(79,70,229,0)"]]);
+    const paint = canvas.getContext("2d");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let width = 0, height = 0, ratio = 1, shown = -1;
+    const fit = () => {
+      ratio = Math.min(2, devicePixelRatio || 1);
+      width = canvas.width = Math.round(canvas.clientWidth * ratio);
+      height = canvas.height = Math.round(canvas.clientHeight * ratio);
+    };
+    new ResizeObserver(fit).observe(canvas);
+    fit();
+    const screen = new Float32Array(list.length * 2);
+
+    function frame(clock) {
+      if (!width) return;
+      const t = still ? WHOLE + 1.5 : clock % LOOP;
+      const part = t < WAKE ? 0 : t < CHIP ? 1 : t < JOIN ? 2 : t < WHOLE ? 3 : t < BACK ? 4 : 0;
+      if (part !== shown) {
+        shown = part;
+        caption.style.opacity = 0;
+        setTimeout(() => { caption.textContent = CAPTIONS[part]; caption.style.opacity = 1; }, shown === -1 ? 0 : 180);
+        [...steps.children].forEach((step, n) => step.classList.toggle("on", n === Math.min(part, 3) || (part === 4 && n === 3)));
+        if (part === 4) [...steps.children].forEach((step, n) => step.classList.toggle("on", n === 3));
+      }
+      const back = smooth((t - BACK) / (LOOP - BACK));           // everything returns to the large brain
+      const joined = ease(smooth((t - JOIN) / (WHOLE - JOIN)));  // the new brain is complete
+      const turn = still ? .9 : .6 + clock * TAU / LOOP, tilt = .24, zoom = 1 + .2 * joined * (1 - back);
+      const cosTurn = Math.cos(turn), sinTurn = Math.sin(turn), cosTilt = Math.cos(tilt), sinTilt = Math.sin(tilt);
+      const size = Math.min(width, height * 1.05) * .4 * zoom, centreX = width / 2, centreY = height * .45;
+      paint.globalCompositeOperation = "source-over";
+      paint.clearRect(0, 0, width, height);
+      paint.globalCompositeOperation = "lighter";
+
+      const spot = (x, y, z) => {
+        const x1 = x * cosTurn + z * sinTurn, z1 = -x * sinTurn + z * cosTurn;
+        const depth = 3.4 / (3.4 - (y * sinTilt + z1 * cosTilt));
+        return [centreX + x1 * depth * size, centreY - (y * cosTilt - z1 * sinTilt) * depth * size];
+      };
+      const ring = (radius, alpha, widthOf, colour) => {
+        if (alpha <= .01) return;
+        paint.globalAlpha = alpha; paint.strokeStyle = colour; paint.lineWidth = widthOf * ratio;
+        paint.beginPath(); paint.arc(centreX, centreY, radius, 0, TAU); paint.stroke();
+      };
+      // The light behind: stronger once the new brain is whole, with a flash at that moment.
+      const hit = t >= WHOLE && t < WHOLE + 1 ? (1 - (t - WHOLE)) ** 2 : 0;
+      const light = .1 + .2 * joined * (1 - back) + .45 * hit;
+      const halo = paint.createRadialGradient(centreX, centreY, 0, centreX, centreY, size * 1.5);
+      halo.addColorStop(0, `rgba(120,112,255,${light})`); halo.addColorStop(.5, `rgba(60,90,220,${light * .35})`); halo.addColorStop(1, "rgba(20,30,90,0)");
+      paint.globalAlpha = 1; paint.fillStyle = halo; paint.fillRect(0, 0, width, height);
+
+      const dot = (image, x, y, z, radius, alpha, index) => {
+        const x1 = x * cosTurn + z * sinTurn, z1 = -x * sinTurn + z * cosTurn;
+        const y2 = y * cosTilt - z1 * sinTilt, z2 = y * sinTilt + z1 * cosTilt;
+        const depth = 3.4 / (3.4 - z2), px = centreX + x1 * depth * size, py = centreY - y2 * depth * size;
+        if (index >= 0) { screen[index * 2] = px; screen[index * 2 + 1] = py; }
+        const a = alpha * (.35 + .65 * smooth((z2 + 1.1) / 2.2));
+        if (a < .012) return;
+        const r = radius * depth * ratio;
+        paint.globalAlpha = Math.min(1, a);
+        paint.drawImage(image, px - r, py - r, 2 * r, 2 * r);
+      };
+
+      for (const [x, y, z, shade] of dust) dot(cold, x, y, z, 1.7, .32 * shade * (.7 + .3 * Math.sin(clock * 1.3 + shade * 40)), -1);
+
+      // The questions pass through the large model from front to back, as a ring of light.
+      const scan = (t - WAKE) / 2.2;
+      if (scan > 0 && scan < .86 && !still) {
+        const z = 1 - 2 * scan / .8, wide = Math.sqrt(Math.max(0, 1 - z * z)) * 1.06 + .05;
+        for (const [alpha, widthOf] of [[.16, 7], [.75, 1.5]]) {
+          paint.globalAlpha = alpha * Math.sin(Math.PI * scan / .86); paint.strokeStyle = "#8be9ff"; paint.lineWidth = widthOf * ratio;
+          paint.beginPath();
+          for (let n = 0; n <= 64; n++) {
+            const a = n / 64 * TAU, up = Math.sin(a) * .64 * wide;
+            const [px, py] = spot(Math.cos(a) * .78 * wide, up < 0 ? up * .72 : up, z);
+            n ? paint.lineTo(px, py) : paint.moveTo(px, py);
+          }
+          paint.stroke();
+        }
+      }
+
+      for (let i = 0; i < list.length; i++) {
+        const p = list[i];
+        if (!p.kept) {
+          // Material the questions do not use: it chips off, falls and fades; a faint trace of the block stays; then it comes back.
+          const fall = (t - CHIP - p.late * 1.5) / 1.5;
+          if (fall <= 0 || back > 0) {
+            const alpha = fall <= 0 ? .62 * p.shade : .62 * p.shade * back;
+            if (alpha > 0) dot(cold, p.x, p.y, p.z, 3, alpha, -1);
+          }
+          if (fall > 0 && fall < 1 && back === 0) {
+            const s = fall * 1.5;
+            dot(cold, p.x + p.push[0] * s, p.y + p.push[1] * s - .9 * s * s, p.z + p.push[2] * s, 3.1, .5 * p.shade * (1 - fall) * (1 - fall), -1);
+          }
+          if (p.ghost && fall > .4 && back < 1) dot(cold, p.x, p.y, p.z, 2.6, .09 * smooth((fall - .4) * 2) * (1 - back), -1);
+          continue;
+        }
+        // A part the questions use: it lights up as the wave of questions passes, then travels to its place in the new brain.
+        const lit = smooth((t - WAKE - p.wave * 2.2) / .5) * (1 - back);
+        const flash = Math.max(0, 1 - Math.abs(t - WAKE - p.wave * 2.2 - .35) / .35);
+        const go = ease(smooth((t - JOIN - p.late * .7) / (WHOLE - JOIN - .7))) * (1 - ease(back));
+        const swirl = Math.sin(go * Math.PI) * .9, cs = Math.cos(swirl), sn = Math.sin(swirl);
+        const mx = p.x + (p.to[0] - p.x) * go, my = p.y + (p.to[1] - p.y) * go + Math.sin(go * Math.PI) * .12, mz = p.z + (p.to[2] - p.z) * go;
+        const x = mx * cs + mz * sn, z = -mx * sn + mz * cs;
+        const pulse = .82 + .18 * Math.sin(clock * 2.6 + p.late * TAU);
+        if (lit < 1) dot(cold, x, my, z, 3, .62 * p.shade * (1 - lit), -1);
+        if (lit > 0) dot(hot, x, my, z, 4.2 + 2.6 * flash + .9 * go, (.55 + .45 * p.shade) * lit * pulse + .5 * flash * lit, i);
+        else dot(cold, x, my, z, 0, 0, i);
+      }
+
+      // Threads of the new brain, flickering as it thinks.
+      const woven = smooth((t - WHOLE + .9) / 1.2) * (1 - smooth(back * 2.5));
+      if (woven > 0) {
+        paint.lineWidth = .7 * ratio;
+        for (let group = 0; group < 4; group++) {
+          paint.globalAlpha = woven * (.1 + .16 * (.5 + .5 * Math.sin(clock * 3.1 + group * 1.7)));
+          paint.strokeStyle = group % 2 ? "#7dd3fc" : "#a5a0ff";
+          paint.beginPath();
+          for (const [a, b, turnOf] of threads) {
+            if (Math.floor(turnOf * 4) !== group) continue;
+            paint.moveTo(screen[a * 2], screen[a * 2 + 1]);
+            paint.lineTo(screen[b * 2], screen[b * 2 + 1]);
+          }
+          paint.stroke();
+        }
+      }
+      // The blow of the chisel, and the wave when the new brain is whole.
+      const blow = (t - CHIP) / 1.1, wave = (t - WHOLE) / 1.6;
+      if (blow > 0 && blow < 1 && !still) ring(size * (.5 + .9 * (1 - (1 - blow) ** 3)), .4 * (1 - blow) ** 2, 1.5 + 3 * (1 - blow), "#b4b0ff");
+      if (wave > 0 && wave < 1 && !still) {
+        ring(size * (.3 + 1.7 * (1 - (1 - wave) ** 3)), .8 * (1 - wave) ** 2, 1 + 5 * (1 - wave), "#9be7ff");
+        ring(size * (.2 + 1.2 * (1 - (1 - wave) ** 3)), .4 * (1 - wave) ** 2, 1 + 2 * (1 - wave), "#ffffff");
+      }
+      paint.globalAlpha = 1;
+    }
+
+    const started = performance.now();
+    const tick = () => {
+      frame(window.SCULPT_TIME ?? (performance.now() - started) / 1000);
+      if (!still || window.SCULPT_TIME !== undefined) requestAnimationFrame(tick);
+    };
+    tick();
+    if (still) new ResizeObserver(() => frame(0)).observe(canvas);
+  }
+
+  const start = () => document.querySelectorAll("canvas[data-sculpt]").forEach(mount);
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
+})();
+
+</script>
+</body>
+</html>
