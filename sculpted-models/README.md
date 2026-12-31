@@ -58,7 +58,7 @@ flowchart TD
 
 ## Download
 
-**[DAFO Model Sculpt 0.1.0 for Mac](https://github.com/gabgiani/dafo-swarm-downloads/releases/tag/model-sculpt-v0.1.0)** (research preview, 14 MB, signed and notarized).
+**[DAFO Model Sculpt 0.1.1 for Mac](https://github.com/gabgiani/dafo-swarm-downloads/releases/tag/model-sculpt-v0.1.1)** (research preview, 14 MB, signed and notarized).
 
 Research software: on first launch you accept that it is provided as is and that you are responsible for its use.
 
